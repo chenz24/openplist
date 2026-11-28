@@ -13,6 +13,7 @@
     "typecheck": "pnpm run i18n:compile && tsc --noEmit",
     "test": "vitest run",
     "check": "pnpm run lint && pnpm run typecheck && pnpm run test",
+    "check:budgets": "node scripts/check-budgets.mjs",
     "i18n:compile": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --emit-ts-declarations --strategy baseLocale",
     "start": "node .output/server/index.mjs"
   },

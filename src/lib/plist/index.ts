@@ -92,14 +92,36 @@ export function toJsonValue(v: PValue): unknown {
   }
 }
 
+const BIGINT_TOKEN_PREFIX = "__OPENPLIST_BIGINT_";
+const BIGINT_TOKEN_SUFFIX = "__";
+
 export function toJson(v: PValue): string {
-  return `${JSON.stringify(toJsonValue(v), null, 2)}\n`;
+  const bigints: string[] = [];
+  const raw = JSON.stringify(
+    toJsonValue(v),
+    (_key, val) => {
+      if (typeof val === "bigint") {
+        const idx = bigints.length;
+        bigints.push(val.toString());
+        return `${BIGINT_TOKEN_PREFIX}${idx}${BIGINT_TOKEN_SUFFIX}`;
+      }
+      return val;
+    },
+    2,
+  );
+  if (bigints.length === 0) return `${raw}\n`;
+  const restored = raw.replace(
+    /"__OPENPLIST_BIGINT_(\d+)__"/g,
+    (_m, idx) => bigints[Number(idx)] ?? "0",
+  );
+  return `${restored}\n`;
 }
 
 export function fromJsonValue(input: unknown): PValue {
   if (input === null) return { type: "string", value: "" };
   if (typeof input === "string") return { type: "string", value: input };
   if (typeof input === "boolean") return { type: "boolean", value: input };
+  if (typeof input === "bigint") return { type: "integer", value: input };
   if (typeof input === "number")
     return Number.isInteger(input)
       ? { type: "integer", value: input }
@@ -115,6 +137,87 @@ export function fromJsonValue(input: unknown): PValue {
     };
   }
   return { type: "string", value: String(input) };
+}
+
+const ISO_DATE_STRICT_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})$/;
+
+function parseJsonWithBigInt(text: string): unknown {
+  // ES2024 JSON.parse reviver exposes `context.source` for primitive tokens so
+  // integers beyond Number.MAX_SAFE_INTEGER stay exact during JSON edits.
+  const reviver = (_key: string, value: unknown, context?: { source?: string }): unknown => {
+    if (
+      typeof value === "number" &&
+      !Number.isSafeInteger(value) &&
+      typeof context?.source === "string" &&
+      /^[+-]?\d+$/.test(context.source)
+    ) {
+      return BigInt(context.source);
+    }
+    return value;
+  };
+  return JSON.parse(text, reviver as (this: unknown, key: string, value: unknown) => unknown);
+}
+
+/** Merge a JSON edit against the previous plist tree so untouched date/data/real/uid nodes keep their types. */
+export function mergeJsonWithTypes(input: unknown, previous: PValue | null): PValue {
+  if (!previous) return fromJsonValue(input);
+  if (
+    previous.type === "dict" &&
+    input !== null &&
+    typeof input === "object" &&
+    !Array.isArray(input)
+  ) {
+    const byKey = new Map<string, PValue[]>();
+    for (const entry of previous.value) {
+      const list = byKey.get(entry.key);
+      if (list) list.push(entry.value);
+      else byKey.set(entry.key, [entry.value]);
+    }
+    return {
+      type: "dict",
+      value: Object.entries(input as Record<string, unknown>).map(([key, val]) => {
+        const prevList = byKey.get(key);
+        const prevVal = prevList?.shift() ?? null;
+        return { key, value: mergeJsonWithTypes(val, prevVal) };
+      }),
+    };
+  }
+  if (previous.type === "array" && Array.isArray(input)) {
+    return {
+      type: "array",
+      value: input.map((item, idx) => mergeJsonWithTypes(item, previous.value[idx] ?? null)),
+    };
+  }
+  if (previous.type === "date" && typeof input === "string") {
+    if (input === previous.value.toISOString()) {
+      return { type: "date", value: new Date(previous.value.getTime()) };
+    }
+    if (ISO_DATE_STRICT_RE.test(input)) {
+      const parsed = new Date(input);
+      if (!Number.isNaN(parsed.getTime())) return { type: "date", value: parsed };
+    }
+  }
+  if (previous.type === "data" && typeof input === "string") {
+    if (input === bytesToBase64(previous.value)) {
+      return { type: "data", value: new Uint8Array(previous.value) };
+    }
+  }
+  if (previous.type === "real" && typeof input === "number") {
+    return { type: "real", value: input };
+  }
+  if (
+    previous.type === "uid" &&
+    typeof input === "number" &&
+    Number.isInteger(input) &&
+    input >= 0
+  ) {
+    return { type: "uid", value: input };
+  }
+  return fromJsonValue(input);
+}
+
+export function fromJsonPreservingTypes(text: string, previous: PValue | null): PValue {
+  return mergeJsonWithTypes(parseJsonWithBigInt(text), previous);
 }
 
 /* ------------------------------ serializing ------------------------------ */

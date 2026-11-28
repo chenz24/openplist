@@ -22,13 +22,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { lazy, Suspense, useMemo, useRef, useState } from "react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
+import { SimpleMenu } from "@/components/ui/simple-menu";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { localizeDiagnostic } from "@/lib/diagnostics";
 import {
@@ -47,7 +42,7 @@ import {
   coerce,
   duplicateAt,
   emptyOf,
-  fromJsonValue,
+  fromJsonPreservingTypes,
   getAt,
   isConfigurationProfile,
   isEntitlements,
@@ -461,7 +456,7 @@ export function PlistEditor({
           tab === "json"
             ? conversion === "json-to-plist"
               ? parseJsonForPlist(text)
-              : fromJsonValue(JSON.parse(text))
+              : fromJsonPreservingTypes(text, history.present.doc)
             : parsePlist(text).value,
       };
     } catch (e) {
@@ -761,53 +756,59 @@ export function PlistEditor({
                 </span>
               </button>
             )}
-            <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
-              <DropdownMenuTrigger asChild>
+            <SimpleMenu
+              open={menuOpen}
+              onOpenChange={setMenuOpen}
+              contentClassName="w-60"
+              trigger={
                 <button
                   type="button"
                   disabled={!doc || !!sourceError}
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                  onClick={() => setMenuOpen((v) => !v)}
                   className={doc && !conversion ? "editor-action-primary" : "editor-action"}
                 >
                   <Download className="size-3.5" aria-hidden="true" />
                   {conversion ? t.other_formats() : t.download()}
                   <ChevronDown className="size-3 opacity-75" aria-hidden="true" />
                 </button>
-              </DropdownMenuTrigger>
-              {doc && (
-                <DropdownMenuContent align="end" className="w-60 border-border/80 p-1">
-                  {(
-                    [
-                      ...(isProfile ? [["mobileconfig", t.download_profile()]] : []),
-                      ...(appleKind === "entitlements"
-                        ? [["entitlements", t.download_entitlements()]]
-                        : []),
-                      ...(appleKind === "provision"
-                        ? [["entitlements", t.extract_entitlements()]]
-                        : []),
-                      ...(locKind === "strings" &&
-                      doc.type === "dict" &&
-                      doc.value.every((e) => e.value.type === "string")
-                        ? [["strings", t.download_strings()]]
-                        : []),
-                      ...(locKind === "stringsdict"
-                        ? [["stringsdict", t.download_stringsdict()]]
-                        : []),
-                      ["xml", "XML plist (.plist)"],
-                      ["binary", t.download_binary()],
-                      ["json", "JSON (.json)"],
-                    ] as [OutputFormat | "mobileconfig" | "entitlements" | "stringsdict", string][]
-                  ).map(([value, label]) => (
-                    <DropdownMenuItem
-                      key={value}
-                      onSelect={() => download(value)}
-                      className="min-h-9 cursor-pointer rounded-sm px-2.5 text-[13px]"
-                    >
-                      {label}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              )}
-            </DropdownMenu>
+              }
+            >
+              {doc &&
+                (
+                  [
+                    ...(isProfile ? [["mobileconfig", t.download_profile()]] : []),
+                    ...(appleKind === "entitlements"
+                      ? [["entitlements", t.download_entitlements()]]
+                      : []),
+                    ...(appleKind === "provision"
+                      ? [["entitlements", t.extract_entitlements()]]
+                      : []),
+                    ...(locKind === "strings" &&
+                    doc.type === "dict" &&
+                    doc.value.every((e) => e.value.type === "string")
+                      ? [["strings", t.download_strings()]]
+                      : []),
+                    ...(locKind === "stringsdict"
+                      ? [["stringsdict", t.download_stringsdict()]]
+                      : []),
+                    ["xml", "XML plist (.plist)"],
+                    ["binary", t.download_binary()],
+                    ["json", "JSON (.json)"],
+                  ] as [OutputFormat | "mobileconfig" | "entitlements" | "stringsdict", string][]
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => download(value)}
+                    className="flex min-h-9 w-full cursor-pointer items-center rounded-sm px-2.5 text-left text-[13px] transition-colors hover:bg-accent hover:text-accent-foreground"
+                  >
+                    {label}
+                  </button>
+                ))}
+            </SimpleMenu>
           </div>
         </div>
 

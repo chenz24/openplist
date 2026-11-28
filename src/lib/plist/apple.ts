@@ -30,8 +30,34 @@ export function isEntitlements(doc: PValue | null): boolean {
 
 /* ------------------------------ entitlements ----------------------------- */
 
-const BOOL_KEYS =
-  /^(get-task-allow|beta-reports-active|com\.apple\.security\.(app-sandbox|network\.|files\.|device\.|personal-information\.|print|cs\.|get-task-allow|automation\.apple-events|inherit)|com\.apple\.developer\.(healthkit|homekit|siri|game-center|networking\.wifi-info|in-app-payments-disabled|usernotifications\.time-sensitive|kernel\.))/;
+const EXACT_BOOL_KEYS = new Set([
+  "get-task-allow",
+  "beta-reports-active",
+  "com.apple.security.app-sandbox",
+  "com.apple.security.print",
+  "com.apple.security.get-task-allow",
+  "com.apple.security.automation.apple-events",
+  "com.apple.security.inherit",
+  "com.apple.developer.healthkit",
+  "com.apple.developer.healthkit.background-delivery",
+  "com.apple.developer.healthkit.recalibrate-estimates",
+  "com.apple.developer.homekit",
+  "com.apple.developer.siri",
+  "com.apple.developer.game-center",
+  "com.apple.developer.networking.wifi-info",
+  "com.apple.developer.in-app-payments-disabled",
+  "com.apple.developer.usernotifications.time-sensitive",
+]);
+const BOOL_PREFIXES = [
+  "com.apple.security.network.",
+  "com.apple.security.files.",
+  "com.apple.security.device.",
+  "com.apple.security.personal-information.",
+  "com.apple.security.cs.",
+  "com.apple.developer.kernel.",
+];
+const isBoolEntitlement = (key: string) =>
+  EXACT_BOOL_KEYS.has(key) || BOOL_PREFIXES.some((prefix) => key.startsWith(prefix));
 const STRING_ARRAY_KEYS = [
   "keychain-access-groups",
   "com.apple.security.application-groups",
@@ -41,6 +67,7 @@ const STRING_ARRAY_KEYS = [
   "com.apple.developer.ubiquity-container-identifiers",
   "com.apple.developer.in-app-payments",
   "com.apple.developer.applesignin",
+  "com.apple.developer.healthkit.access",
 ];
 const DOMAIN_PREFIXES = ["applinks:", "webcredentials:", "activitycontinuation:", "appclips:"];
 const RISKY: Record<string, string> = {
@@ -73,7 +100,7 @@ export function validateEntitlements(
     const w = `${where} › ${key}`;
     if (seen.has(key)) err(w, "Duplicate key — only one value will be used.");
     seen.add(key);
-    if (BOOL_KEYS.test(key) && value.type !== "boolean")
+    if (isBoolEntitlement(key) && value.type !== "boolean")
       err(w, `Must be a boolean, found ${value.type}.`);
     if (STRING_ARRAY_KEYS.includes(key)) {
       if (value.type !== "array") err(w, `Must be an array of strings, found ${value.type}.`);

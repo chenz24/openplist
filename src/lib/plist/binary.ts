@@ -1,4 +1,4 @@
-import type { PDictEntry, PValue } from "./types";
+import { normalizeInteger, type PDictEntry, type PValue } from "./types";
 
 const APPLE_EPOCH = 978307200000; // 2001-01-01T00:00:00Z in ms
 
@@ -57,11 +57,13 @@ export function parseBinaryPlist(bytes: Uint8Array): PValue {
         return { type: "string", value: "" };
       case 0x1: {
         const n = 1 << lo;
-        let value: number;
+        let value: number | bigint;
         if (n === 8) {
-          value = Number(view.getBigInt64(pos));
+          value = normalizeInteger(view.getBigInt64(pos));
         } else if (n === 16) {
-          value = Number(view.getBigInt64(pos + 8));
+          const hi64 = view.getBigInt64(pos);
+          const lo64 = view.getBigUint64(pos + 8);
+          value = normalizeInteger((hi64 << 64n) | lo64);
         } else {
           value = readUInt(view, pos, n);
         }
@@ -198,7 +200,7 @@ export function buildBinaryPlist(root: PValue): Uint8Array {
         out.push(node.value ? 0x09 : 0x08);
         break;
       case "integer":
-        writeIntObject(out, Math.trunc(node.value));
+        writeIntObject(out, node.value);
         break;
       case "real":
         out.push(0x23);
@@ -269,21 +271,36 @@ function pushDouble(out: number[], value: number) {
   for (let i = 0; i < 8; i++) out.push(buf.getUint8(i));
 }
 
-function writeIntObject(out: number[], value: number) {
-  if (value >= 0 && value <= 0xff) {
+const MIN_INT64 = -(1n << 63n);
+const MAX_INT64 = (1n << 63n) - 1n;
+const MIN_INT128 = -(1n << 127n);
+const MAX_INT128 = (1n << 127n) - 1n;
+const MASK_UINT64 = (1n << 64n) - 1n;
+
+function writeIntObject(out: number[], value: number | bigint) {
+  const bi = typeof value === "bigint" ? value : BigInt(Math.trunc(value));
+  if (bi >= 0n && bi <= 0xffn) {
     out.push(0x10);
-    out.push(value);
-  } else if (value >= 0 && value <= 0xffff) {
+    out.push(Number(bi));
+  } else if (bi >= 0n && bi <= 0xffffn) {
     out.push(0x11);
-    writeUInt(out, value, 2);
-  } else if (value >= 0 && value <= 0xffffffff) {
+    writeUInt(out, Number(bi), 2);
+  } else if (bi >= 0n && bi <= 0xffffffffn) {
     out.push(0x12);
-    writeUInt(out, value, 4);
-  } else {
+    writeUInt(out, Number(bi), 4);
+  } else if (bi >= MIN_INT64 && bi <= MAX_INT64) {
     out.push(0x13);
     const buf = new DataView(new ArrayBuffer(8));
-    buf.setBigInt64(0, BigInt(Math.trunc(value)));
+    buf.setBigInt64(0, bi);
     for (let i = 0; i < 8; i++) out.push(buf.getUint8(i));
+  } else if (bi >= MIN_INT128 && bi <= MAX_INT128) {
+    out.push(0x14);
+    const buf = new DataView(new ArrayBuffer(16));
+    buf.setBigInt64(0, bi >> 64n);
+    buf.setBigUint64(8, bi & MASK_UINT64);
+    for (let i = 0; i < 16; i++) out.push(buf.getUint8(i));
+  } else {
+    throw new Error("Integer exceeds 128-bit binary plist range.");
   }
 }
 

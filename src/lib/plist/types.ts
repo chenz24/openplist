@@ -16,7 +16,7 @@ export interface PDictEntry {
 
 export type PValue =
   | { type: "string"; value: string }
-  | { type: "integer"; value: number }
+  | { type: "integer"; value: number | bigint }
   | { type: "real"; value: number }
   | { type: "boolean"; value: boolean }
   | { type: "date"; value: Date }
@@ -24,6 +24,25 @@ export type PValue =
   | { type: "array"; value: PValue[] }
   | { type: "dict"; value: PDictEntry[] }
   | { type: "uid"; value: number };
+
+const MIN_SAFE_BIGINT = BigInt(Number.MIN_SAFE_INTEGER);
+const MAX_SAFE_BIGINT = BigInt(Number.MAX_SAFE_INTEGER);
+
+/** Convert a bigint to a JS number when lossless, otherwise keep exact bigint. */
+export function normalizeInteger(value: bigint): number | bigint {
+  return value >= MIN_SAFE_BIGINT && value <= MAX_SAFE_BIGINT ? Number(value) : value;
+}
+
+/** Parse a strict base-10 integer string without losing 64-bit precision. */
+export function parseIntegerLiteral(text: string): number | bigint | null {
+  const trimmed = text.trim();
+  if (!/^[+-]?\d+$/.test(trimmed)) return null;
+  try {
+    return normalizeInteger(BigInt(trimmed));
+  } catch {
+    return null;
+  }
+}
 
 export type PType = PValue["type"];
 
@@ -73,6 +92,8 @@ export function coerce(value: PValue, type: PType): PValue {
     case "string":
       return { type: "string", value: asText };
     case "integer": {
+      const exact = parseIntegerLiteral(asText);
+      if (exact !== null) return { type: "integer", value: exact };
       const n = Number(asText);
       return { type: "integer", value: Number.isFinite(n) ? Math.trunc(n) : 0 };
     }
@@ -139,8 +160,10 @@ export function parseScalar(type: PType, text: string, previous: PValue): PValue
     case "string":
       return { type: "string", value: text };
     case "integer": {
+      const exact = parseIntegerLiteral(text);
+      if (exact !== null) return { type: "integer", value: exact };
       const n = Number(text);
-      return { type: "integer", value: Number.isFinite(n) ? Math.trunc(n) : 0 };
+      return Number.isFinite(n) ? { type: "integer", value: Math.trunc(n) } : previous;
     }
     case "real": {
       const n = Number(text);

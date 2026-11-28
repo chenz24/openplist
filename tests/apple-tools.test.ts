@@ -113,6 +113,31 @@ describe("Apple file tools", () => {
       ],
     });
     expect(broken.filter((i) => i.level === "error")).toHaveLength(2);
+
+    // HealthKit boolean vs HealthKit access string-array entitlements must not collide.
+    const healthkitValid = validateEntitlements({
+      type: "dict",
+      value: [
+        { key: "com.apple.developer.healthkit", value: { type: "boolean", value: true } },
+        {
+          key: "com.apple.developer.healthkit.access",
+          value: { type: "array", value: [{ type: "string", value: "health-records" }] },
+        },
+      ],
+    });
+    expect(healthkitValid).toEqual([]);
+
+    const healthkitInvalid = validateEntitlements({
+      type: "dict",
+      value: [
+        {
+          key: "com.apple.developer.healthkit",
+          value: { type: "array", value: [{ type: "string", value: "health-records" }] },
+        },
+        { key: "com.apple.developer.healthkit.access", value: { type: "boolean", value: true } },
+      ],
+    });
+    expect(healthkitInvalid.filter((i) => i.level === "error")).toHaveLength(2);
   });
 
   test("provisioning profile summary and validation", () => {

@@ -69,3 +69,28 @@ export function useEditorState<T>(key: string, initial: T): [T, Dispatch<SetStat
   }, [sessions, sessionKey, defaultValue]);
   return [useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot), store.set];
 }
+
+export function useEditorSessionActions() {
+  const sessions = useContext(SessionContext);
+  return useMemo(
+    () => ({
+      getSessionValue<T>(routePath: string, key: string): T | undefined {
+        if (!sessions) return undefined;
+        const stored = sessions.get(`${routePath}:${key}`);
+        return stored ? (stored.getSnapshot() as T) : undefined;
+      },
+      setSessionValue<T>(routePath: string, key: string, value: T) {
+        if (!sessions) return;
+        const sessionKey = `${routePath}:${key}`;
+        let stored = sessions.get(sessionKey);
+        if (!stored) {
+          stored = createStore<unknown>(value);
+          sessions.set(sessionKey, stored);
+        } else {
+          stored.set(value);
+        }
+      },
+    }),
+    [sessions],
+  );
+}

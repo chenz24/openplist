@@ -17,16 +17,11 @@ import {
   Upload,
 } from "lucide-react";
 import { lazy, Suspense, useMemo, useRef, useState } from "react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
+import { SimpleMenu } from "@/components/ui/simple-menu";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { localizeDiagnostic } from "@/lib/diagnostics";
-import { useEditorState } from "@/lib/editor-session";
+import { useEditorSessionActions, useEditorState } from "@/lib/editor-session";
 import { useLocale, useT } from "@/lib/i18n";
 import { localizedPath } from "@/lib/locales";
 import {
@@ -35,7 +30,7 @@ import {
   coerce,
   duplicateAt,
   emptyOf,
-  fromJsonValue,
+  fromJsonPreservingTypes,
   getAt,
   type OutputFormat,
   type Path,
@@ -118,6 +113,7 @@ export function PlistConverter({ mode, className }: { mode: ConversionMode; clas
   const t = useT();
   const locale = useLocale();
   const isMobile = useIsMobile();
+  const { getSessionValue, setSessionValue } = useEditorSessionActions();
 
   const normalizedMode = mode === "binary-to-xml" ? "plist-to-xml" : mode;
   const defaultOutputTab: "xml" | "json" = normalizedMode === "plist-to-json" ? "json" : "xml";
@@ -293,7 +289,7 @@ export function PlistConverter({ mode, className }: { mode: ConversionMode; clas
     setOutputLocation(null);
     try {
       const nextDoc =
-        outputTab === "json" ? fromJsonValue(JSON.parse(text)) : parsePlist(text).value;
+        outputTab === "json" ? fromJsonPreservingTypes(text, doc) : parsePlist(text).value;
       setDoc(nextDoc);
     } catch (e) {
       setOutputError(inputError(e));
@@ -366,6 +362,78 @@ export function PlistConverter({ mode, className }: { mode: ConversionMode; clas
         : normalizedMode === "plist-to-json"
           ? { to: "/json-to-plist", label: "JSON → Plist" }
           : { to: "/plist-to-json", label: "Plist → JSON" };
+
+  const carryOutputToSwapTarget = () => {
+    if (!doc || outputError) return;
+    const targetPath = swapTarget.to;
+    const existingRaw = getSessionValue<string>(targetPath, "PlistConverter.rawText") ?? "";
+    const existingBin = getSessionValue<BinaryFileInfo | null>(
+      targetPath,
+      "PlistConverter.binaryInfo",
+    );
+    // Respect any draft the user already has on the target converter page.
+    if (existingRaw.trim() || existingBin) return;
+
+    const baseName = (fileName || "converted").replace(
+      /\.(plist|json|xml|mobileconfig|strings|stringsdict|entitlements|mobileprovision|provisionprofile)$/i,
+      "",
+    );
+
+    if (targetPath === "/plist-to-xml") {
+      try {
+        const bytes = serialize(doc, "binary");
+        const parsed = parsePlist(bytes);
+        const { previewBytes, rows } = buildHexRows(bytes);
+        setSessionValue(targetPath, "PlistConverter.rawText", "");
+        setSessionValue(targetPath, "PlistConverter.binaryInfo", {
+          size: bytes.length,
+          previewBytes,
+          rows,
+          signedBy: null,
+        });
+        setSessionValue(targetPath, "PlistConverter.doc", parsed.value);
+        setSessionValue(targetPath, "PlistConverter.detectedFormat", "binary");
+        setSessionValue(targetPath, "PlistConverter.fileName", `${baseName}-binary.plist`);
+        setSessionValue(targetPath, "PlistConverter.error", null);
+      } catch {
+        // Fallback to XML text if binary serialization throws.
+        const xmlText = buildXmlPlist(doc);
+        setSessionValue(targetPath, "PlistConverter.rawText", xmlText);
+        setSessionValue(targetPath, "PlistConverter.binaryInfo", null);
+        setSessionValue(targetPath, "PlistConverter.doc", doc);
+        setSessionValue(targetPath, "PlistConverter.detectedFormat", "xml");
+        setSessionValue(targetPath, "PlistConverter.fileName", `${baseName}.plist`);
+        setSessionValue(targetPath, "PlistConverter.error", null);
+      }
+      return;
+    }
+
+    if (targetPath === "/json-to-plist") {
+      const jsonText = toJson(doc);
+      setSessionValue(targetPath, "PlistConverter.rawText", jsonText);
+      setSessionValue(targetPath, "PlistConverter.binaryInfo", null);
+      setSessionValue(targetPath, "PlistConverter.fileName", `${baseName}.json`);
+      try {
+        setSessionValue(targetPath, "PlistConverter.doc", parseJsonForPlist(jsonText));
+        setSessionValue(targetPath, "PlistConverter.detectedFormat", "json");
+        setSessionValue(targetPath, "PlistConverter.error", null);
+      } catch (e) {
+        setSessionValue(targetPath, "PlistConverter.doc", null);
+        setSessionValue(targetPath, "PlistConverter.detectedFormat", null);
+        setSessionValue(targetPath, "PlistConverter.error", inputError(e));
+      }
+      return;
+    }
+
+    // /xml-to-plist and /plist-to-json both accept XML plist text directly.
+    const xmlText = buildXmlPlist(doc);
+    setSessionValue(targetPath, "PlistConverter.rawText", xmlText);
+    setSessionValue(targetPath, "PlistConverter.binaryInfo", null);
+    setSessionValue(targetPath, "PlistConverter.doc", doc);
+    setSessionValue(targetPath, "PlistConverter.detectedFormat", "xml");
+    setSessionValue(targetPath, "PlistConverter.fileName", `${baseName}.plist`);
+    setSessionValue(targetPath, "PlistConverter.error", null);
+  };
 
   const inputTitle =
     normalizedMode === "json-to-plist"
@@ -697,6 +765,7 @@ export function PlistConverter({ mode, className }: { mode: ConversionMode; clas
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
           <Link
             to={localizedPath(swapTarget.to, locale)}
+            onClick={carryOutputToSwapTarget}
             title={t.swap_direction()}
             className="editor-action hidden md:inline-flex"
           >
@@ -712,33 +781,43 @@ export function PlistConverter({ mode, className }: { mode: ConversionMode; clas
             <Download className="size-3.5" aria-hidden="true" />
             {primaryDownloadLabel}
           </button>
-          <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
-            <DropdownMenuTrigger asChild>
-              <button type="button" disabled={!doc || !!outputError} className="editor-action">
+          <SimpleMenu
+            open={menuOpen}
+            onOpenChange={setMenuOpen}
+            contentClassName="w-56"
+            trigger={
+              <button
+                type="button"
+                disabled={!doc || !!outputError}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((v) => !v)}
+                className="editor-action"
+              >
                 {t.other_formats()}
                 <ChevronDown className="size-3 opacity-75" aria-hidden="true" />
               </button>
-            </DropdownMenuTrigger>
-            {doc && (
-              <DropdownMenuContent align="end" className="w-56 border-border/80 p-1">
-                {(
-                  [
-                    ["xml", "XML plist (.plist)"],
-                    ["binary", t.download_binary()],
-                    ["json", "JSON (.json)"],
-                  ] as [OutputFormat, string][]
-                ).map(([value, label]) => (
-                  <DropdownMenuItem
-                    key={value}
-                    onSelect={() => download(value)}
-                    className="min-h-9 cursor-pointer rounded-sm px-2.5 text-[13px]"
-                  >
-                    {label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            )}
-          </DropdownMenu>
+            }
+          >
+            {doc &&
+              (
+                [
+                  ["xml", "XML plist (.plist)"],
+                  ["binary", t.download_binary()],
+                  ["json", "JSON (.json)"],
+                ] as [OutputFormat, string][]
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => download(value)}
+                  className="flex min-h-9 w-full cursor-pointer items-center rounded-sm px-2.5 text-left text-[13px] transition-colors hover:bg-accent hover:text-accent-foreground"
+                >
+                  {label}
+                </button>
+              ))}
+          </SimpleMenu>
         </div>
       </div>
 

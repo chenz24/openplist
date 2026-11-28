@@ -1,20 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { useLocale } from "@/lib/i18n";
 import { localizedPath } from "@/lib/locales";
+import { CodeBlock } from "./CodeBlock";
 
 const profilesGuide =
   "https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles";
 const domainsGuide =
   "https://developer.apple.com/documentation/xcode/supporting-associated-domains";
-const linkStyle = "text-primary underline underline-offset-4";
-
-function Code({ children }: { children: string }) {
-  return (
-    <pre className="max-w-full overflow-x-auto rounded-md border border-border bg-surface p-4 font-mono text-xs leading-6 text-foreground">
-      <code>{children}</code>
-    </pre>
-  );
-}
+const linkStyle =
+  "font-medium text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary";
 
 export function ProvisioningGuide() {
   const locale = useLocale();
@@ -58,50 +52,55 @@ export function ProvisioningGuide() {
     ],
   ];
   return (
-    <div className="space-y-4 pt-5">
-      <h3 className="font-semibold text-foreground">
+    <div className="space-y-4 pt-3">
+      <h3 className="text-[15px] font-semibold text-foreground">
         {say(
           "From a warning to the next check",
           "看到提示后，下一步检查什么",
           "警告が出たら何を確認するか",
         )}
       </h3>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
+      <div className="overflow-x-auto rounded-lg border border-border/80 bg-card">
+        <table className="w-full min-w-[34rem] border-collapse text-left text-[13.5px]">
           <thead>
-            <tr className="border-b border-border text-foreground">
+            <tr className="border-b border-border/80 bg-surface-raised/80 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
               {[
                 say("Field", "字段", "項目"),
                 say("Diagnostic", "提示", "診断"),
                 say("Next step", "下一步", "次の確認"),
               ].map((heading) => (
-                <th key={heading} scope="col" className="p-3 align-top font-medium">
+                <th key={heading} scope="col" className="px-3.5 py-2.5 align-top font-medium">
                   {heading}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-border/60">
             {rows.map(([field, diagnostic, next]) => (
-              <tr key={field} className="border-b border-border">
-                <th scope="row" className="break-words p-3 align-top font-mono text-xs font-normal">
+              <tr key={field} className="transition-colors hover:bg-accent/40">
+                <th
+                  scope="row"
+                  className="break-words px-3.5 py-2.5 align-top font-mono text-xs font-medium text-foreground"
+                >
                   {field}
                 </th>
-                <td className="p-3 align-top">{diagnostic}</td>
-                <td className="p-3 align-top">{next}</td>
+                <td className="px-3.5 py-2.5 align-top text-foreground/90">{diagnostic}</td>
+                <td className="px-3.5 py-2.5 align-top text-muted-foreground">{next}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <h3 className="font-semibold text-foreground">
+      <h3 className="pt-2 text-[15px] font-semibold text-foreground">
         {say(
           "Read the same payload on macOS",
           "在 macOS 上读取同一份内容",
           "macOS で同じ内容を確認",
         )}
       </h3>
-      <Code>{'security cms -D -i "profile.mobileprovision" -o "profile.plist"'}</Code>
+      <CodeBlock label="macOS · security">
+        {'security cms -D -i "profile.mobileprovision" -o "profile.plist"'}
+      </CodeBlock>
       <p>
         {say(
           "Replace the input filename with your profile. This writes the decoded plist to profile.plist; it does not renew or re-sign the profile.",
@@ -137,8 +136,8 @@ export function EntitlementsGuide() {
   const locale = useLocale();
   const say = (en: string, zh: string, ja: string) => ({ en, zh, ja })[locale];
   return (
-    <div className="space-y-4 pt-5">
-      <h3 className="font-semibold text-foreground">
+    <div className="space-y-4 pt-3">
+      <h3 className="text-[15px] font-semibold text-foreground">
         {say(
           "Example: fix a type and a domain entry",
           "示例：修正类型与关联域名",
@@ -152,10 +151,10 @@ export function EntitlementsGuide() {
           "以下は plist 辞書内の抜粋です。どちらも診断の対象になります。",
         )}
       </p>
-      <Code>{`<key>com.apple.security.app-sandbox</key>
+      <CodeBlock label="Before · triggers diagnostics">{`<key>com.apple.security.app-sandbox</key>
 <string>true</string>
 <key>com.apple.developer.associated-domains</key>
-<array><string>https://example.com</string></array>`}</Code>
+<array><string>https://example.com</string></array>`}</CodeBlock>
       <p>
         {say(
           "Use a Boolean for app-sandbox, and a service-prefixed domain for associated-domains:",
@@ -163,10 +162,10 @@ export function EntitlementsGuide() {
           "app-sandbox は真偽値、associated-domains はサービス接頭辞付きのドメインにします。",
         )}
       </p>
-      <Code>{`<key>com.apple.security.app-sandbox</key>
+      <CodeBlock label="After · valid types">{`<key>com.apple.security.app-sandbox</key>
 <true/>
 <key>com.apple.developer.associated-domains</key>
-<array><string>applinks:example.com</string></array>`}</Code>
+<array><string>applinks:example.com</string></array>`}</CodeBlock>
       <p>
         {say(
           "This fixes those two local checks. It does not verify the domain’s association file, account permissions, or the app’s signature. ",
@@ -181,16 +180,16 @@ export function EntitlementsGuide() {
           )}
         </a>
       </p>
-      <h3 className="font-semibold text-foreground">
+      <h3 className="pt-2 text-[15px] font-semibold text-foreground">
         {say(
           "Compare with a signed app on macOS",
           "在 macOS 上对照已签名应用",
           "macOS で署名済みアプリと照合",
         )}
       </h3>
-      <Code>
+      <CodeBlock label="macOS · codesign">
         {'codesign --display --entitlements - --xml "/path/to/App.app" > app.entitlements'}
-      </Code>
+      </CodeBlock>
       <p>
         {say(
           "Open the exported file here. Keep build-setting variables in your Xcode source when appropriate; the signed output is useful for comparison. Check permitted capabilities with the ",

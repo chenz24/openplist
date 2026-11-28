@@ -1,9 +1,11 @@
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
   ChevronDown,
   Code2,
   Columns2,
+  Copy,
   Download,
   FilePlus2,
   FolderOpen,
@@ -13,6 +15,7 @@ import {
   Redo2,
   Search,
   ShieldCheck,
+  Sparkles,
   Undo2,
   Upload,
   X,
@@ -25,6 +28,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { localizeDiagnostic } from "@/lib/diagnostics";
 import {
@@ -142,6 +146,23 @@ const SAMPLE: PValue = {
 
 export type EditorTab = "xml" | "json";
 
+function formatChips(
+  conversion?: ConversionMode,
+  profile?: boolean,
+  kind?: AppleKind,
+  loc?: "strings" | "stringsdict",
+): string[] {
+  if (conversion === "json-to-plist") return [".json", "UTF-8 JSON"];
+  if (conversion === "binary-to-xml") return ["bplist00", ".plist"];
+  if (profile) return [".mobileconfig", "CMS signed", "XML plist"];
+  if (kind === "entitlements") return [".entitlements", "XML plist"];
+  if (kind === "provision") return [".mobileprovision", ".provisionprofile", "CMS"];
+  if (kind === "opencore") return ["config.plist", "XML", "Base64 <data>"];
+  if (loc === "strings") return [".strings", "OpenStep", "UTF-8 / UTF-16"];
+  if (loc === "stringsdict") return [".stringsdict", "XML plist"];
+  return ["XML (.plist)", "bplist00", "OpenStep", ".mobileconfig", ".entitlements"];
+}
+
 export function PlistEditor({
   initialTab = "xml",
   profile = false,
@@ -206,6 +227,7 @@ export function PlistEditor({
   const [query, setQuery] = useEditorState("PlistEditor.query", "");
   const [dragging, setDragging] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sourceCopied, setSourceCopied] = useState(false);
   const [view, setView] = useState<"tree" | "source" | "split">("split");
   const isMobile = useIsMobile();
   const activeView = isMobile && view === "split" ? "tree" : view;
@@ -267,6 +289,92 @@ export function PlistEditor({
       );
     }
   };
+
+  const handleNewFile = () =>
+    requestReplace(() => {
+      resetDocument(
+        profile
+          ? newProfile()
+          : kind === "entitlements"
+            ? sampleEntitlements()
+            : kind === "provision"
+              ? sampleProvision()
+              : kind === "opencore"
+                ? sampleOpenCore()
+                : loc === "strings"
+                  ? sampleStrings()
+                  : loc === "stringsdict"
+                    ? sampleStringsdict()
+                    : { type: "dict", value: [] },
+      );
+      setFormat("xml");
+      setFileName(
+        profile
+          ? "untitled.mobileconfig"
+          : kind === "entitlements"
+            ? "untitled.entitlements"
+            : kind === "provision"
+              ? "untitled.mobileprovision.plist"
+              : kind === "opencore"
+                ? "config.plist"
+                : loc === "strings"
+                  ? "Localizable.strings"
+                  : loc === "stringsdict"
+                    ? "Localizable.stringsdict"
+                    : "untitled.plist",
+      );
+      setError(null);
+      setSignedBy(null);
+      setQuery("");
+    });
+
+  const handleLoadSample = () =>
+    requestReplace(() => {
+      resetDocument(
+        conversion === "json-to-plist"
+          ? parseJsonForPlist(JSON_SAMPLE)
+          : conversion
+            ? parsePlist(
+                serialize(CONVERSION_SAMPLE, conversion === "binary-to-xml" ? "binary" : "xml"),
+              ).value
+            : profile
+              ? newProfile()
+              : kind === "entitlements"
+                ? sampleEntitlements()
+                : kind === "provision"
+                  ? sampleProvision()
+                  : kind === "opencore"
+                    ? sampleOpenCore()
+                    : loc === "strings"
+                      ? sampleStrings()
+                      : loc === "stringsdict"
+                        ? sampleStringsdict()
+                        : SAMPLE,
+      );
+      setFormat(
+        conversion === "binary-to-xml" ? "binary" : conversion === "json-to-plist" ? null : "xml",
+      );
+      setFileName(
+        conversion
+          ? "Example.plist"
+          : profile
+            ? "Example.mobileconfig"
+            : kind === "entitlements"
+              ? "Example.entitlements"
+              : kind === "provision"
+                ? "Example.mobileprovision"
+                : kind === "opencore"
+                  ? "config.plist"
+                  : loc === "strings"
+                    ? "Localizable.strings"
+                    : loc === "stringsdict"
+                      ? "Localizable.stringsdict"
+                      : "Info.plist",
+      );
+      setError(null);
+      setSignedBy(null);
+      setQuery("");
+    });
 
   const mutate = (next: PValue) => {
     setHistory((previous) =>
@@ -363,7 +471,7 @@ export function PlistEditor({
     setHistory((previous) => recordEdit(previous, next, `source:${tab}`));
   };
 
-  const download = (out: OutputFormat | "mobileconfig" | "entitlements") => {
+  const download = (out: OutputFormat | "mobileconfig" | "entitlements" | "stringsdict") => {
     if (!doc || sourceError) return;
     let src: PValue = doc;
     if (out === "entitlements" && appleKind === "provision") {
@@ -372,7 +480,10 @@ export function PlistEditor({
       if (!e) return;
       src = e;
     }
-    const bytes = serialize(src, out === "mobileconfig" || out === "entitlements" ? "xml" : out);
+    const bytes = serialize(
+      src,
+      out === "mobileconfig" || out === "entitlements" || out === "stringsdict" ? "xml" : out,
+    );
     const ext =
       out === "json"
         ? ".json"
@@ -382,7 +493,9 @@ export function PlistEditor({
             ? ".entitlements"
             : out === "strings"
               ? ".strings"
-              : ".plist";
+              : out === "stringsdict"
+                ? ".stringsdict"
+                : ".plist";
     const base = fileName.replace(
       /\.(plist|json|xml|mobileconfig|strings|stringsdict|entitlements|mobileprovision|provisionprofile)$/i,
       "",
@@ -434,6 +547,108 @@ export function PlistEditor({
     onRemove: (path: Path) => doc && mutate(removeAt(doc, path)),
   };
 
+  const treePane = doc ? (
+    <fieldset
+      disabled={!!sourceError}
+      aria-label={t.tree_view()}
+      className={cn(
+        "h-full min-w-0 overflow-auto border-0 p-0 disabled:opacity-50",
+        focused ? "max-h-[calc(100dvh-11.5rem)]" : "max-h-[34.5rem]",
+      )}
+    >
+      <PlistTree
+        root={doc}
+        matches={matches}
+        hasQuery={query.trim().length > 0}
+        actions={actions}
+      />
+    </fieldset>
+  ) : null;
+
+  const sourcePane = doc ? (
+    <div className="flex h-full min-w-0 flex-col">
+      <div className="flex min-h-10 items-center gap-1.5 border-b border-border/80 bg-surface-raised/90 px-3 py-1.5">
+        <span className="mr-auto font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          {t.source()}
+        </span>
+        <button
+          type="button"
+          disabled={!sourceText}
+          onClick={() => {
+            void navigator.clipboard.writeText(sourceText);
+            setSourceCopied(true);
+            window.setTimeout(() => setSourceCopied(false), 1500);
+          }}
+          className="inline-flex h-7 items-center gap-1 rounded-md border border-border/80 bg-background/70 px-2 font-mono text-[11px] font-medium text-foreground/90 transition-colors hover:border-border hover:bg-accent disabled:opacity-40"
+        >
+          {sourceCopied ? (
+            <>
+              <Check className="size-3 text-type-string" aria-hidden="true" />
+              <span className="text-type-string">{t.copied()}</span>
+            </>
+          ) : (
+            <>
+              <Copy className="size-3 text-muted-foreground" aria-hidden="true" />
+              <span>{t.copy()}</span>
+            </>
+          )}
+        </button>
+        <div className="inline-flex rounded-md border border-border/80 bg-background/70 p-0.5">
+          {(["xml", "json"] as EditorTab[]).map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={tab === value}
+              disabled={!!sourceError && tab !== value}
+              onClick={() => {
+                if (tab === value) return;
+                setHistory((previous) => ({
+                  ...previous,
+                  group: null,
+                  present: {
+                    ...previous.present,
+                    tab: value,
+                    draft: null,
+                    sourceError: null,
+                    sourceLocation: null,
+                  },
+                }));
+              }}
+              className={cn(
+                "min-h-6 rounded-sm px-2.5 font-mono text-[11px] font-medium uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+                tab === value
+                  ? "bg-accent text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {value}
+            </button>
+          ))}
+        </div>
+      </div>
+      <Suspense
+        fallback={
+          <div className="min-h-[26rem] p-4 font-mono text-xs text-muted-foreground">
+            {t.loading_editor()}
+          </div>
+        }
+      >
+        <SourceEditor
+          value={sourceText}
+          language={tab}
+          onChange={onSourceEdit}
+          onUndo={undo}
+          onRedo={redo}
+          error={sourceError ? localizeDiagnostic(sourceError, locale) : null}
+          errorLocation={sourceLocation}
+          focused={focused}
+        />
+      </Suspense>
+    </div>
+  ) : null;
+
+  const chips = formatChips(conversion, profile, kind, loc);
+
   return (
     <>
       {dialog}
@@ -459,167 +674,72 @@ export function PlistEditor({
           }
         }}
         className={cn(
-          "overflow-hidden rounded-lg border border-border bg-card shadow-2xl shadow-background/60",
+          "workbench-shell overflow-hidden rounded-xl",
           focused && "flex min-h-dvh flex-col rounded-none border-0 shadow-none",
           className,
         )}
       >
         {/* toolbar */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface-raised px-3 py-2">
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            className={cn(
-              "inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 py-2 text-[13px] font-medium transition-colors",
-              doc
-                ? "border border-border text-foreground hover:bg-accent"
-                : "bg-primary text-primary-foreground hover:bg-primary/90",
-            )}
-          >
-            <FolderOpen className="size-3.5" /> {t.open_file()}
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              requestReplace(() => {
-                resetDocument(
-                  profile
-                    ? newProfile()
-                    : kind === "entitlements"
-                      ? sampleEntitlements()
-                      : kind === "provision"
-                        ? sampleProvision()
-                        : kind === "opencore"
-                          ? sampleOpenCore()
-                          : loc === "strings"
-                            ? sampleStrings()
-                            : loc === "stringsdict"
-                              ? sampleStringsdict()
-                              : { type: "dict", value: [] },
-                );
-                setFormat("xml");
-                setFileName(
-                  profile
-                    ? "untitled.mobileconfig"
-                    : kind === "entitlements"
-                      ? "untitled.entitlements"
-                      : kind === "provision"
-                        ? "untitled.mobileprovision.plist"
-                        : kind === "opencore"
-                          ? "config.plist"
-                          : loc === "strings"
-                            ? "Localizable.strings"
-                            : loc === "stringsdict"
-                              ? "Localizable.stringsdict"
-                              : "untitled.plist",
-                );
-                setError(null);
-                setSignedBy(null);
-                setQuery("");
-              })
-            }
-            className="inline-flex items-center gap-1.5 min-h-9 rounded-md border border-border px-3 py-2 text-[13px] text-foreground transition-colors hover:bg-accent"
-          >
-            <FilePlus2 className="size-3.5" />{" "}
-            {profile || kind === "provision" ? t.new_profile() : t.new_file()}
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              requestReplace(() => {
-                resetDocument(
-                  conversion === "json-to-plist"
-                    ? parseJsonForPlist(JSON_SAMPLE)
-                    : conversion
-                      ? parsePlist(
-                          serialize(
-                            CONVERSION_SAMPLE,
-                            conversion === "binary-to-xml" ? "binary" : "xml",
-                          ),
-                        ).value
-                      : profile
-                        ? newProfile()
-                        : kind === "entitlements"
-                          ? sampleEntitlements()
-                          : kind === "provision"
-                            ? sampleProvision()
-                            : kind === "opencore"
-                              ? sampleOpenCore()
-                              : loc === "strings"
-                                ? sampleStrings()
-                                : loc === "stringsdict"
-                                  ? sampleStringsdict()
-                                  : SAMPLE,
-                );
-                setFormat(
-                  conversion === "binary-to-xml"
-                    ? "binary"
-                    : conversion === "json-to-plist"
-                      ? null
-                      : "xml",
-                );
-                setFileName(
-                  conversion
-                    ? "Example.plist"
-                    : profile
-                      ? "Example.mobileconfig"
-                      : kind === "entitlements"
-                        ? "Example.entitlements"
-                        : kind === "provision"
-                          ? "Example.mobileprovision"
-                          : kind === "opencore"
-                            ? "config.plist"
-                            : loc === "strings"
-                              ? "Localizable.strings"
-                              : loc === "stringsdict"
-                                ? "Localizable.stringsdict"
-                                : "Info.plist",
-                );
-                setError(null);
-                setSignedBy(null);
-                setQuery("");
-              })
-            }
-            className="min-h-9 rounded-md border border-border px-3 py-2 text-[13px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-          >
-            {t.load_sample()}
-          </button>
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-border/80 bg-surface-raised/90 px-3 py-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className={doc ? "editor-action" : "editor-action-primary"}
+            >
+              <FolderOpen className="size-3.5" aria-hidden="true" />
+              {t.open_file()}
+            </button>
+            <button type="button" onClick={handleNewFile} className="editor-action">
+              <FilePlus2 className="size-3.5 text-muted-foreground" aria-hidden="true" />
+              {profile || kind === "provision" ? t.new_profile() : t.new_file()}
+            </button>
+            <button type="button" onClick={handleLoadSample} className="editor-action">
+              <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
+              {t.load_sample()}
+            </button>
+          </div>
 
           {doc && (
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                disabled={!history.past.length && pendingFields.size === 0}
-                onClick={undo}
-                title={t.undo_shortcut()}
-                aria-label={t.undo()}
-                className="editor-action"
-              >
-                <Undo2 className="size-4" />
-                <span className="hidden sm:inline">{t.undo()}</span>
-              </button>
-              <button
-                type="button"
-                disabled={!history.future.length || pendingFields.size > 0}
-                onClick={redo}
-                title={t.redo_shortcut()}
-                aria-label={t.redo()}
-                className="editor-action"
-              >
-                <Redo2 className="size-4" />
-                <span className="hidden sm:inline">{t.redo()}</span>
-              </button>
-            </div>
+            <>
+              <span aria-hidden="true" className="mx-1 hidden h-5 w-px bg-border sm:inline-block" />
+              <div className="inline-flex items-center rounded-md border border-border/80 bg-background/60 p-0.5">
+                <button
+                  type="button"
+                  disabled={!history.past.length && pendingFields.size === 0}
+                  onClick={undo}
+                  title={t.undo_shortcut()}
+                  aria-label={t.undo()}
+                  className="inline-flex h-7 items-center gap-1 rounded-sm px-2 text-[12px] text-foreground/90 transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  <Undo2 className="size-3.5" aria-hidden="true" />
+                  <span className="hidden md:inline">{t.undo()}</span>
+                </button>
+                <span aria-hidden="true" className="h-4 w-px bg-border/70" />
+                <button
+                  type="button"
+                  disabled={!history.future.length || pendingFields.size > 0}
+                  onClick={redo}
+                  title={t.redo_shortcut()}
+                  aria-label={t.redo()}
+                  className="inline-flex h-7 items-center gap-1 rounded-sm px-2 text-[12px] text-foreground/90 transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  <Redo2 className="size-3.5" aria-hidden="true" />
+                  <span className="hidden md:inline">{t.redo()}</span>
+                </button>
+              </div>
+            </>
           )}
-          <div className="ml-auto flex items-center gap-2">
+
+          <div className="ml-auto flex items-center gap-1.5">
             {conversion && (
               <button
                 type="button"
                 disabled={!doc || !!sourceError}
                 onClick={() => download(conversion === "plist-to-json" ? "json" : "xml")}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
+                className="editor-action-primary"
               >
-                <Download className="size-3.5" />
+                <Download className="size-3.5" aria-hidden="true" />
                 {conversion === "plist-to-json" ? t.download_json() : t.download_xml()}
               </button>
             )}
@@ -631,7 +751,11 @@ export function PlistEditor({
                 aria-label={focused ? t.exit_focus() : t.focus_mode()}
                 className="editor-action"
               >
-                {focused ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+                {focused ? (
+                  <Minimize2 className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                ) : (
+                  <Maximize2 className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                )}
                 <span className="hidden sm:inline">
                   {focused ? t.exit_focus() : t.focus_mode()}
                 </span>
@@ -642,19 +766,15 @@ export function PlistEditor({
                 <button
                   type="button"
                   disabled={!doc || !!sourceError}
-                  className={cn(
-                    "inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 py-2 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-                    doc && !conversion
-                      ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                      : "border border-border text-muted-foreground",
-                  )}
+                  className={doc && !conversion ? "editor-action-primary" : "editor-action"}
                 >
-                  <Download className="size-3.5" /> {conversion ? t.other_formats() : t.download()}
-                  <ChevronDown className="size-3" />
+                  <Download className="size-3.5" aria-hidden="true" />
+                  {conversion ? t.other_formats() : t.download()}
+                  <ChevronDown className="size-3 opacity-75" aria-hidden="true" />
                 </button>
               </DropdownMenuTrigger>
               {doc && (
-                <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuContent align="end" className="w-60 border-border/80 p-1">
                   {(
                     [
                       ...(isProfile ? [["mobileconfig", t.download_profile()]] : []),
@@ -669,15 +789,18 @@ export function PlistEditor({
                       doc.value.every((e) => e.value.type === "string")
                         ? [["strings", t.download_strings()]]
                         : []),
+                      ...(locKind === "stringsdict"
+                        ? [["stringsdict", t.download_stringsdict()]]
+                        : []),
                       ["xml", "XML plist (.plist)"],
                       ["binary", t.download_binary()],
                       ["json", "JSON (.json)"],
-                    ] as [OutputFormat | "mobileconfig" | "entitlements", string][]
+                    ] as [OutputFormat | "mobileconfig" | "entitlements" | "stringsdict", string][]
                   ).map(([value, label]) => (
                     <DropdownMenuItem
                       key={value}
                       onSelect={() => download(value)}
-                      className="min-h-10 cursor-pointer px-3 text-[13px]"
+                      className="min-h-9 cursor-pointer rounded-sm px-2.5 text-[13px]"
                     >
                       {label}
                     </DropdownMenuItem>
@@ -705,52 +828,75 @@ export function PlistEditor({
         />
 
         {/* status bar */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-surface px-3 py-1.5 font-mono text-[11px] text-muted-foreground">
-          <span className="min-w-0 break-all text-foreground">
-            {doc ? fileName : t.ready_to_open()}
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-border/80 bg-surface px-3.5 py-1.5 font-mono text-[11px] text-muted-foreground">
+          <span className="inline-flex min-w-0 items-center gap-2 text-foreground">
+            <span
+              aria-hidden="true"
+              className={cn(
+                "size-2 shrink-0 rounded-full",
+                !doc ? "bg-muted-foreground/45" : dirty ? "bg-primary" : "bg-type-string",
+              )}
+            />
+            <span className="truncate font-medium">{doc ? fileName : t.ready_to_open()}</span>
           </span>
-          {format && <span>· {FORMAT_LABEL[format]}</span>}
-          {doc && (
-            <span role="status" className={dirty ? "text-primary" : "text-muted-foreground"}>
-              {dirty ? t.unsaved_changes() : t.no_unsaved_changes()}
+          {format && (
+            <span className="rounded bg-surface-raised px-1.5 py-0.5 text-[10.5px] text-foreground/80">
+              {FORMAT_LABEL[format]}
             </span>
           )}
-          <span className="ml-auto inline-flex items-center gap-1 text-type-string">
-            <ShieldCheck className="size-3.5" /> {t.local_processing()}
+          {doc && (doc.type === "dict" || doc.type === "array") && (
+            <span className="text-muted-foreground/85">
+              {doc.type === "dict"
+                ? t.keys_count({ count: doc.value.length })
+                : t.items_count({ count: doc.value.length })}
+            </span>
+          )}
+          {doc && (
+            <span
+              role="status"
+              className={cn("text-[11px]", dirty ? "text-primary" : "text-muted-foreground/85")}
+            >
+              · {dirty ? t.unsaved_changes() : t.no_unsaved_changes()}
+            </span>
+          )}
+          <span className="ml-auto inline-flex items-center gap-1.5 text-type-string">
+            <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">{t.local_processing()}</span>
           </span>
         </div>
 
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2 border-b border-border bg-destructive/10 px-3 py-2 text-[13px] text-destructive-foreground"
+            className="flex items-start gap-2.5 border-b border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-[13px] text-foreground"
           >
-            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
+            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
 
         {signedBy && (
-          <div className="flex items-start gap-2 border-b border-border bg-primary/10 px-3 py-2 text-[13px] text-foreground">
-            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
-            <span>{t.signed_profile({ certificates: signedBy.join(", ") || t.none() })} </span>
+          <div className="flex items-start gap-2.5 border-b border-primary/25 bg-primary/8 px-3.5 py-2.5 text-[13px] text-foreground">
+            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+            <span>{t.signed_profile({ certificates: signedBy.join(", ") || t.none() })}</span>
           </div>
         )}
 
         {doc && isProfile && (
-          <div className="border-b border-border bg-surface px-3 py-2 text-[13px]">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+          <div className="border-b border-border/80 bg-surface/70 px-3.5 py-2.5 text-[13px]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <span className="rounded bg-surface-raised px-2 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground">
                 {t.configuration_profile()}
               </span>
               {errorCount === 0 ? (
                 <span className="inline-flex items-center gap-1 text-type-string">
-                  <CheckCircle2 className="size-3.5" /> {t.valid_structure()}
+                  <CheckCircle2 className="size-3.5" aria-hidden="true" /> {t.valid_structure()}
                   {issues.length > 0 && ` · ${t.warnings_count({ count: issues.length })}`}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 text-destructive">
-                  <XCircle className="size-3.5" /> {t.errors_count({ count: errorCount })}
+                  <XCircle className="size-3.5" aria-hidden="true" />{" "}
+                  {t.errors_count({ count: errorCount })}
                   {issues.length > errorCount &&
                     `, ${t.warnings_count({ count: issues.length - errorCount })}`}
                 </span>
@@ -763,20 +909,21 @@ export function PlistEditor({
               <button
                 type="button"
                 onClick={() => setAiOpen((v) => !v)}
-                className="ml-auto rounded border border-border px-2 py-0.5 text-[12px] text-primary hover:bg-accent"
+                className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-primary/35 bg-primary/10 px-2.5 py-1 text-[12px] font-medium text-primary transition-colors hover:bg-primary/18"
               >
+                <Sparkles className="size-3.5" aria-hidden="true" />
                 {aiOpen ? t.hide_ai() : t.show_ai()}
               </button>
             </div>
             {aiOpen && (
-              <div className="mt-2">
+              <div className="mt-2.5">
                 <Suspense fallback={<p role="status">{t.loading_review()}</p>}>
                   <ProfileAnalyzer doc={doc} signedBy={signedBy} />
                 </Suspense>
               </div>
             )}
             {issues.length > 0 && (
-              <ul className="mt-2 max-h-40 space-y-1 overflow-auto">
+              <ul className="mt-2.5 max-h-40 space-y-1 overflow-auto rounded-md border border-border/70 bg-background/60 p-2">
                 {issues.map((i, n) => (
                   <li key={n} className="flex items-start gap-2 font-mono text-[12px]">
                     {i.level === "error" ? (
@@ -796,9 +943,9 @@ export function PlistEditor({
         )}
 
         {doc && panelKind && (
-          <div className="border-b border-border bg-surface px-3 py-2 text-[13px]">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+          <div className="border-b border-border/80 bg-surface/70 px-3.5 py-2.5 text-[13px]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <span className="rounded bg-surface-raised px-2 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground">
                 {panelKind === "provision"
                   ? `${t.provision_profile()}${provision ? ` · ${provision.kind}` : ""}`
                   : panelKind === "opencore"
@@ -811,13 +958,14 @@ export function PlistEditor({
               </span>
               {appleErrors === 0 ? (
                 <span className="inline-flex items-center gap-1 text-type-string">
-                  <CheckCircle2 className="size-3.5" /> {t.valid_structure()}
+                  <CheckCircle2 className="size-3.5" aria-hidden="true" /> {t.valid_structure()}
                   {appleIssues.length > 0 &&
                     ` · ${t.warnings_count({ count: appleIssues.length })}`}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 text-destructive">
-                  <XCircle className="size-3.5" /> {t.errors_count({ count: appleErrors })}
+                  <XCircle className="size-3.5" aria-hidden="true" />{" "}
+                  {t.errors_count({ count: appleErrors })}
                   {appleIssues.length > appleErrors &&
                     `, ${t.warnings_count({ count: appleIssues.length - appleErrors })}`}
                 </span>
@@ -829,7 +977,7 @@ export function PlistEditor({
               )}
             </div>
             {provision && (
-              <dl className="mt-2 grid grid-cols-1 gap-x-6 gap-y-1 font-mono text-[12px] sm:grid-cols-2">
+              <dl className="mt-2.5 grid grid-cols-1 gap-2 font-mono text-[12px] sm:grid-cols-2 lg:grid-cols-4">
                 {(
                   [
                     [t.name(), provision.name],
@@ -856,9 +1004,14 @@ export function PlistEditor({
                     ],
                   ] as [string, string][]
                 ).map(([k, v]) => (
-                  <div key={k} className="flex gap-2">
-                    <dt className="w-24 shrink-0 text-muted-foreground">{k}</dt>
-                    <dd className="truncate text-foreground" title={v}>
+                  <div
+                    key={k}
+                    className="rounded-md border border-border/70 bg-background/70 px-2.5 py-1.5"
+                  >
+                    <dt className="text-[10.5px] uppercase tracking-wider text-muted-foreground">
+                      {k}
+                    </dt>
+                    <dd className="mt-0.5 truncate text-foreground" title={v}>
                       {v || "—"}
                     </dd>
                   </div>
@@ -866,7 +1019,7 @@ export function PlistEditor({
               </dl>
             )}
             {appleIssues.length > 0 && (
-              <ul className="mt-2 max-h-40 space-y-1 overflow-auto">
+              <ul className="mt-2.5 max-h-40 space-y-1 overflow-auto rounded-md border border-border/70 bg-background/60 p-2">
                 {appleIssues.map((i, n) => (
                   <li key={n} className="flex items-start gap-2 font-mono text-[12px]">
                     {i.level === "error" ? (
@@ -886,7 +1039,7 @@ export function PlistEditor({
         )}
 
         {conversion && (
-          <p className="border-b border-border bg-surface px-4 py-3 text-[13px] leading-relaxed text-muted-foreground">
+          <p className="border-b border-border/80 bg-surface/70 px-4 py-2.5 text-[12.5px] leading-relaxed text-muted-foreground">
             {conversion === "plist-to-json"
               ? t.json_conversion_note()
               : conversion === "json-to-plist"
@@ -894,9 +1047,13 @@ export function PlistEditor({
                 : t.binary_conversion_note()}
           </p>
         )}
+
         {!doc && conversion && conversion !== "binary-to-xml" && (
-          <div className="border-b border-border p-4">
-            <label htmlFor="conversion-input" className="mb-2 block text-sm font-medium">
+          <div className="border-b border-border/80 p-4">
+            <label
+              htmlFor="conversion-input"
+              className="mb-2 block font-mono text-[11.5px] font-medium uppercase tracking-wider text-muted-foreground"
+            >
               {conversion === "json-to-plist" ? t.paste_json() : t.paste_plist()}
             </label>
             <textarea
@@ -912,21 +1069,22 @@ export function PlistEditor({
                   ? JSON_SAMPLE
                   : '<?xml version="1.0"?>\n<plist version="1.0"><dict>...</dict></plist>'
               }
-              className="min-h-40 w-full resize-y rounded-md border border-border bg-background p-3 font-mono text-sm outline-none focus:border-ring"
+              className="min-h-40 w-full resize-y rounded-lg border border-border bg-background p-3 font-mono text-[13px] outline-none transition-colors focus:border-ring"
             />
             <button
               type="button"
               disabled={!pasteText.trim()}
               onClick={convertPasted}
-              className="mt-3 min-h-10 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-40"
+              className="editor-action-primary mt-3 min-h-9 px-4 text-[13px]"
             >
               {t.convert_preview()}
             </button>
           </div>
         )}
+
         {!doc ? (
-          <button
-            type="button"
+          // biome-ignore lint/a11y/noStaticElementInteractions: Drag-and-drop region wraps explicit interactive buttons for keyboard and screen-reader users.
+          <div
             onDragOver={(e) => {
               e.preventDefault();
               setDragging(true);
@@ -938,61 +1096,98 @@ export function PlistEditor({
               const f = e.dataTransfer.files?.[0];
               if (f) void load(f);
             }}
-            className={cn(
-              "group m-4 flex w-[calc(100%-2rem)] cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border bg-background/40 px-6 text-center transition-colors hover:border-primary/60 hover:bg-primary/5",
-              conversion && conversion !== "binary-to-xml" ? "py-5" : "min-h-[18rem] py-10",
-              dragging && "bg-primary/10",
-            )}
-            onClick={() => inputRef.current?.click()}
+            className="p-4 sm:p-5"
           >
-            <span className="mb-2 flex size-14 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
-              <Upload className="size-6" aria-hidden="true" />
-            </span>
-            <span className="text-lg font-medium text-foreground">
-              {conversion === "json-to-plist"
-                ? t.drop_json()
-                : profile
-                  ? t.drop_profile()
-                  : kind === "entitlements"
-                    ? t.drop_entitlements()
-                    : kind === "provision"
-                      ? t.drop_provision()
-                      : kind === "opencore"
-                        ? t.drop_opencore()
-                        : loc === "strings"
-                          ? t.drop_strings()
-                          : loc === "stringsdict"
-                            ? t.drop_stringsdict()
-                            : t.drop_plist()}
-            </span>
-            <span className="text-sm text-muted-foreground">
-              {conversion === "json-to-plist"
-                ? t.hint_json()
-                : profile
-                  ? t.hint_profile()
-                  : kind === "entitlements"
-                    ? t.hint_entitlements()
-                    : kind === "provision"
-                      ? t.hint_provision()
-                      : kind === "opencore"
-                        ? t.hint_opencore()
-                        : loc === "strings"
-                          ? t.hint_strings()
-                          : loc === "stringsdict"
-                            ? t.hint_stringsdict()
-                            : t.hint_plist()}
-            </span>
-            <span className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
-              <FolderOpen className="size-4" aria-hidden="true" />
-              {t.browse_files()}
-            </span>
-          </button>
+            <div
+              className={cn(
+                "group relative flex w-full flex-col items-center justify-center rounded-xl border border-dashed border-border bg-background/50 px-6 text-center transition-all",
+                conversion && conversion !== "binary-to-xml" ? "py-7" : "min-h-[19rem] py-12",
+                dragging
+                  ? "border-primary bg-primary/10 ring-2 ring-primary/25"
+                  : "hover:border-primary/50 hover:bg-surface/60",
+              )}
+            >
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                className="flex flex-col items-center focus-visible:outline-none"
+              >
+                <span
+                  className={cn(
+                    "mb-4 flex size-14 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary shadow-sm transition-transform duration-200 group-hover:scale-105",
+                    dragging && "scale-110 bg-primary/20",
+                  )}
+                >
+                  <Upload className="size-6" aria-hidden="true" />
+                </span>
+                <span className="text-[17px] font-semibold tracking-tight text-foreground">
+                  {conversion === "json-to-plist"
+                    ? t.drop_json()
+                    : profile
+                      ? t.drop_profile()
+                      : kind === "entitlements"
+                        ? t.drop_entitlements()
+                        : kind === "provision"
+                          ? t.drop_provision()
+                          : kind === "opencore"
+                            ? t.drop_opencore()
+                            : loc === "strings"
+                              ? t.drop_strings()
+                              : loc === "stringsdict"
+                                ? t.drop_stringsdict()
+                                : t.drop_plist()}
+                </span>
+                <span className="mt-1.5 max-w-md text-[13.5px] leading-relaxed text-muted-foreground">
+                  {conversion === "json-to-plist"
+                    ? t.hint_json()
+                    : profile
+                      ? t.hint_profile()
+                      : kind === "entitlements"
+                        ? t.hint_entitlements()
+                        : kind === "provision"
+                          ? t.hint_provision()
+                          : kind === "opencore"
+                            ? t.hint_opencore()
+                            : loc === "strings"
+                              ? t.hint_strings()
+                              : loc === "stringsdict"
+                                ? t.hint_stringsdict()
+                                : t.hint_plist()}
+                </span>
+              </button>
+
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => inputRef.current?.click()}
+                  className="editor-action-primary min-h-9 px-4 text-[13px]"
+                >
+                  <FolderOpen className="size-4" aria-hidden="true" />
+                  {t.browse_files()}
+                </button>
+              </div>
+
+              <ul
+                aria-label={t.supported_formats()}
+                className="mt-6 flex flex-wrap items-center justify-center gap-1.5"
+              >
+                {chips.map((chip) => (
+                  <li
+                    key={chip}
+                    className="rounded-md border border-border/70 bg-surface px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
+                  >
+                    {chip}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         ) : (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface px-3 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border/80 bg-surface/80 px-3 py-2">
               <fieldset
                 aria-label={t.editor_view()}
-                className="flex rounded-lg border border-border bg-background p-1"
+                className="inline-flex rounded-lg border border-border/80 bg-background/70 p-0.5"
               >
                 {(
                   [
@@ -1007,9 +1202,9 @@ export function PlistEditor({
                     aria-pressed={activeView === value}
                     onClick={() => setView(value)}
                     className={cn(
-                      "inline-flex min-h-8 items-center gap-1.5 rounded-md px-3 text-[12px] transition-colors",
+                      "inline-flex min-h-7 items-center gap-1.5 rounded-md px-2.5 text-[12px] font-medium transition-colors",
                       activeView === value
-                        ? "bg-accent text-foreground shadow-sm"
+                        ? "bg-accent text-foreground shadow-xs"
                         : "text-muted-foreground hover:text-foreground",
                     )}
                   >
@@ -1021,7 +1216,7 @@ export function PlistEditor({
               <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-1 sm:max-w-sm">
                 <div className="relative min-w-0 flex-1">
                   <Search
-                    className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                    className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
                     aria-hidden="true"
                   />
                   <input
@@ -1032,16 +1227,16 @@ export function PlistEditor({
                       if (activeView === "source") setView("tree");
                     }}
                     placeholder={t.search_values()}
-                    className="h-10 w-full rounded-md border border-border bg-background pl-9 pr-9 text-[13px] placeholder:text-muted-foreground"
+                    className="h-8 w-full rounded-md border border-border/80 bg-background pl-8 pr-8 text-[12.5px] placeholder:text-muted-foreground outline-none transition-colors focus:border-ring"
                   />
                   {query && (
                     <button
                       type="button"
                       aria-label={t.clear_search()}
                       onClick={() => setQuery("")}
-                      className="absolute right-1 top-1 flex size-8 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+                      className="absolute right-1 top-1 flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
                     >
-                      <X className="size-4" />
+                      <X className="size-3.5" />
                     </button>
                   )}
                 </div>
@@ -1049,106 +1244,52 @@ export function PlistEditor({
             </div>
             <div
               role="status"
-              className="border-b border-border px-3 py-2 text-[12px] text-muted-foreground"
+              className="flex items-center justify-between border-b border-border/70 bg-background/30 px-3.5 py-1.5 text-[11.5px] text-muted-foreground"
             >
-              {query.trim()
-                ? matches.size
-                  ? t.search_matches({ count: matches.size })
-                  : t.no_matches()
-                : t.edit_hint()}
+              <span>
+                {query.trim()
+                  ? matches.size
+                    ? t.search_matches({ count: matches.size })
+                    : t.no_matches()
+                  : t.edit_hint()}
+              </span>
             </div>
             {sourceError && (
               <div
                 role="alert"
-                className="flex items-start gap-2 border-b border-destructive/30 bg-destructive/10 px-3 py-3 text-sm"
+                className="flex items-start gap-2.5 border-b border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-[13px]"
               >
                 <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
                 <div className="min-w-0">
-                  <p>{t.source_error_hint()}</p>
-                  <p className="mt-1 break-words font-mono text-xs text-muted-foreground">
+                  <p className="font-medium text-foreground">{t.source_error_hint()}</p>
+                  <p className="mt-0.5 break-words font-mono text-xs text-muted-foreground">
                     {localizeDiagnostic(sourceError, locale)}
                   </p>
                 </div>
               </div>
             )}
-            <div
-              className={cn(
-                "grid min-h-[26rem] grid-cols-1",
-                focused && "flex-1",
-                activeView === "split" && "md:grid-cols-[3fr_2fr]",
-              )}
-            >
-              <fieldset
-                disabled={!!sourceError}
-                aria-label={t.tree_view()}
-                className={cn(
-                  "min-w-0 overflow-auto border-0 p-0 disabled:opacity-50",
-                  focused ? "max-h-[calc(100dvh-12rem)]" : "max-h-[34rem]",
-                  activeView === "source" && "hidden",
-                  activeView === "split" && "border-r border-border",
-                )}
+
+            {activeView === "split" ? (
+              <ResizablePanelGroup
+                orientation="horizontal"
+                className={cn("min-h-[26rem]", focused && "flex-1")}
               >
-                <PlistTree
-                  root={doc}
-                  matches={matches}
-                  hasQuery={query.trim().length > 0}
-                  actions={actions}
+                <ResizablePanel defaultSize="58%" minSize="30%">
+                  {treePane}
+                </ResizablePanel>
+                <ResizableHandle
+                  withHandle
+                  className="bg-border/80 transition-colors hover:bg-primary/50"
                 />
-              </fieldset>
-              <div className={cn("min-w-0 flex-col", activeView === "tree" ? "hidden" : "flex")}>
-                <div className="flex min-h-11 items-center gap-1 border-b border-border bg-surface-raised px-3 py-1.5">
-                  <span className="mr-auto text-[12px] text-muted-foreground">{t.source()}</span>
-                  {(["xml", "json"] as EditorTab[]).map((value) => (
-                    <button
-                      key={value}
-                      type="button"
-                      aria-pressed={tab === value}
-                      disabled={!!sourceError && tab !== value}
-                      onClick={() => {
-                        if (tab === value) return;
-                        setHistory((previous) => ({
-                          ...previous,
-                          group: null,
-                          present: {
-                            ...previous.present,
-                            tab: value,
-                            draft: null,
-                            sourceError: null,
-                            sourceLocation: null,
-                          },
-                        }));
-                      }}
-                      className={cn(
-                        "min-h-8 rounded px-3 font-mono text-[12px] uppercase disabled:cursor-not-allowed disabled:opacity-40",
-                        tab === value
-                          ? "bg-accent text-foreground"
-                          : "text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      {value}
-                    </button>
-                  ))}
-                </div>
-                <Suspense
-                  fallback={
-                    <div className="min-h-[26rem] p-4 text-sm text-muted-foreground">
-                      {t.loading_editor()}
-                    </div>
-                  }
-                >
-                  <SourceEditor
-                    value={sourceText}
-                    language={tab}
-                    onChange={onSourceEdit}
-                    onUndo={undo}
-                    onRedo={redo}
-                    error={sourceError ? localizeDiagnostic(sourceError, locale) : null}
-                    errorLocation={sourceLocation}
-                    focused={focused}
-                  />
-                </Suspense>
+                <ResizablePanel defaultSize="42%" minSize="25%">
+                  {sourcePane}
+                </ResizablePanel>
+              </ResizablePanelGroup>
+            ) : (
+              <div className={cn("min-h-[26rem]", focused && "flex flex-1 flex-col")}>
+                {activeView === "tree" ? treePane : sourcePane}
               </div>
-            </div>
+            )}
           </>
         )}
       </section>

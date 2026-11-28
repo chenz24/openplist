@@ -51,16 +51,28 @@ function walk(b: Uint8Array, start: number, end: number, visit: (n: Node) => voi
 
 const ascii = (b: Uint8Array) => new TextDecoder().decode(b);
 
-function looksLikePlist(b: Uint8Array): boolean {
+function looksLikeCompletePlist(b: Uint8Array): boolean {
   const head = ascii(b.subarray(0, 64))
     .replace(/^\uFEFF/, "")
     .trimStart();
-  return (
-    head.startsWith("<?xml") ||
-    head.startsWith("<plist") ||
-    head.startsWith("<!DOCTYPE") ||
-    head.startsWith("bplist")
+  if (head.startsWith("bplist")) return b.length >= 32;
+  if (head.startsWith("<?xml") || head.startsWith("<plist") || head.startsWith("<!DOCTYPE")) {
+    return ascii(b).includes("</plist>");
+  }
+  return false;
+}
+
+function findXmlBounds(bytes: Uint8Array): Uint8Array | null {
+  const txt = ascii(bytes);
+  const candidates = [txt.indexOf("<?xml"), txt.indexOf("<!DOCTYPE"), txt.indexOf("<plist")].filter(
+    (idx) => idx >= 0,
   );
+  if (!candidates.length) return null;
+  const start = Math.min(...candidates);
+  const closeIdx = txt.indexOf("</plist>", start);
+  if (closeIdx < 0) return null;
+  const xmlText = txt.slice(start, closeIdx + "</plist>".length);
+  return new TextEncoder().encode(xmlText);
 }
 
 export interface SignedProfile {
@@ -78,7 +90,7 @@ export function unwrapSignedProfile(b: Uint8Array): SignedProfile | null {
     walk(b, 0, b.length, (n) => {
       if (n.tag === 0x04 && !n.constructed) {
         const slice = b.subarray(n.start, n.end);
-        if (!content && looksLikePlist(slice)) content = slice;
+        if (!content && looksLikeCompletePlist(slice)) content = slice;
         chunks.push(slice);
       }
       // OID 2.5.4.3 (commonName) followed by a string
@@ -100,7 +112,7 @@ export function unwrapSignedProfile(b: Uint8Array): SignedProfile | null {
     return null;
   }
   if (!content) {
-    // BER constructed OCTET STRING split into chunks
+    // BER constructed OCTET STRING split into chunks; trim trailing signature bytes after </plist>.
     const total = chunks.reduce((a, c) => a + c.length, 0);
     const joined = new Uint8Array(total);
     let o = 0;
@@ -108,10 +120,8 @@ export function unwrapSignedProfile(b: Uint8Array): SignedProfile | null {
       joined.set(c, o);
       o += c.length;
     }
-    const txt = ascii(joined);
-    const i = txt.indexOf("<?xml");
-    if (i < 0) return null;
-    content = joined.subarray(i);
+    content = findXmlBounds(joined);
+    if (!content) return null;
   }
   return { content, signers };
 }

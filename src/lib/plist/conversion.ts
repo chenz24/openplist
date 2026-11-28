@@ -1,7 +1,12 @@
 import { fromJsonValue } from "./index";
 import type { PValue } from "./types";
 
-export type ConversionMode = "binary-to-xml" | "plist-to-json" | "json-to-plist";
+export type ConversionMode =
+  | "plist-to-xml"
+  | "xml-to-plist"
+  | "binary-to-xml"
+  | "plist-to-json"
+  | "json-to-plist";
 
 export class JsonPlistInputError extends Error {
   constructor(public readonly reason: "null" | "number") {
@@ -27,6 +32,8 @@ export function parseJsonForPlist(text: string): PValue {
 }
 
 export const JSON_SAMPLE = '{\n  "Name": "Example",\n  "Enabled": true,\n  "Count": 3\n}';
+export const OPENSTEP_SAMPLE =
+  '{\n  Name = "Example";\n  BundleID = "com.example.app";\n  Enabled = YES;\n  Items = (\n    "Alpha",\n    "Beta"\n  );\n}';
 export const CONVERSION_SAMPLE: PValue = {
   type: "dict",
   value: [

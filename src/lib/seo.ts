@@ -13,6 +13,27 @@ export function serializeJsonLd(value: unknown): string {
   return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
+const HOME_FEATURE_LIST: Record<Locale, string[]> = {
+  en: [
+    "Edit XML, binary (bplist00) and OpenStep .plist files online",
+    "Xcode-style tree editor synced with live XML and JSON source views",
+    "Preserves plist value types (integer, real, date, data, UID) and dictionary key order",
+    "Export to XML plist, binary plist (bplist00) or JSON locally in the browser",
+  ],
+  zh: [
+    "在线编辑和查看 XML、二进制 (bplist00) 与 OpenStep .plist 文件",
+    "类 Xcode 树形编辑器与 XML / JSON 源码视图双向同步",
+    "保留 plist 值类型（integer、real、date、data、UID）与字典键顺序",
+    "在浏览器本地导出为 XML plist、二进制 plist (bplist00) 或 JSON",
+  ],
+  ja: [
+    "XML・バイナリ (bplist00)・OpenStep の .plist ファイルをオンラインで編集・表示",
+    "Xcode 風のツリー編集と XML・JSON ソース表示をリアルタイム同期",
+    "plist 固有の型（integer・real・date・data・UID）と辞書キー順序を保持",
+    "ブラウザー内で XML plist・バイナリ plist (bplist00)・JSON にローカル書き出し",
+  ],
+};
+
 export function pageHead(path: PagePath, locale: Locale = "en") {
   const { title, description } = getPageMeta(path, locale);
   const url = canonicalUrl(path, locale);
@@ -23,6 +44,7 @@ export function pageHead(path: PagePath, locale: Locale = "en") {
       "@type": "WebSite",
       "@id": `${home}#website`,
       name: SITE_NAME,
+      alternateName: "OpenPlist",
       url: home,
       inLanguage: HTML_LANG[locale],
     },
@@ -50,6 +72,7 @@ export function pageHead(path: PagePath, locale: Locale = "en") {
       operatingSystem: "Windows, macOS, Linux",
       browserRequirements: "Requires a modern browser with JavaScript enabled",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      ...(path === "/" ? { featureList: HOME_FEATURE_LIST[locale] } : {}),
     });
   }
   if (path !== "/") {

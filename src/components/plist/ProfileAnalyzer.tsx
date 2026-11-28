@@ -1,5 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Sparkles } from "lucide-react";
+import { FolderOpen, Loader2, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { localizeDiagnostic } from "@/lib/diagnostics";
 import { useLocale, useT } from "@/lib/i18n";
@@ -9,8 +9,8 @@ import { analyzeProfile, type ProfileAnalysis } from "@/lib/profile-ai.functions
 import { cn } from "@/lib/utils";
 
 const SEV: Record<string, string> = {
-  high: "bg-destructive/15 text-destructive border-destructive/40",
-  medium: "bg-primary/15 text-primary border-primary/40",
+  high: "bg-destructive/12 text-destructive border-destructive/35",
+  medium: "bg-primary/12 text-primary border-primary/35",
   low: "bg-accent text-foreground border-border",
   info: "bg-surface-raised text-muted-foreground border-border",
 };
@@ -76,7 +76,7 @@ export function ProfileAnalyzer({
   };
 
   return (
-    <div className="rounded-md border border-border bg-surface p-3 text-[13px]">
+    <div className="rounded-xl border border-border/80 bg-card p-4 text-[13px] shadow-xs">
       {!doc && (
         <>
           <textarea
@@ -84,10 +84,11 @@ export function ProfileAnalyzer({
             onChange={(e) => setText(e.target.value)}
             spellCheck={false}
             placeholder={t.paste_profile()}
-            className="h-40 w-full resize-y rounded border border-border bg-background px-2 py-1.5 font-mono text-[12px] outline-none focus:border-ring"
+            className="h-40 w-full resize-y rounded-lg border border-border bg-background px-3 py-2 font-mono text-[12px] text-foreground outline-none transition-colors focus:border-ring"
           />
-          <label className="mt-2 inline-block cursor-pointer text-muted-foreground hover:text-foreground">
-            {t.choose_profile()}
+          <label className="editor-action mt-2.5 cursor-pointer">
+            <FolderOpen className="size-3.5 text-muted-foreground" aria-hidden="true" />
+            <span>{t.choose_profile()}</span>
             <input
               type="file"
               accept=".mobileconfig,.plist,.xml"
@@ -101,39 +102,43 @@ export function ProfileAnalyzer({
           </label>
         </>
       )}
-      <div className="mt-2 flex flex-wrap items-center gap-3">
+      <div className="mt-3 flex flex-wrap items-center gap-3">
         <button
           type="button"
           disabled={loading || (!doc && !text.trim())}
           onClick={() => void run(doc ?? null)}
-          className="inline-flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1.5 font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
+          className="editor-action-primary min-h-9 px-3.5 text-[13px]"
         >
           {loading ? (
-            <Loader2 className="size-3.5 animate-spin" />
+            <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
           ) : (
-            <Sparkles className="size-3.5" />
+            <Sparkles className="size-3.5" aria-hidden="true" />
           )}
           {loading ? t.analyzing() : t.analyze_ai()}
         </button>
         <span className="text-[12px] text-muted-foreground">{t.ai_privacy()}</span>
       </div>
 
-      {error && <p className="mt-3 text-destructive">{localizeDiagnostic(error, locale)}</p>}
+      {error && (
+        <p className="mt-3 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-[12.5px] text-destructive">
+          {localizeDiagnostic(error, locale)}
+        </p>
+      )}
 
       {result && (
-        <div className="mt-4 space-y-4">
-          <p className="leading-relaxed">{result.summary}</p>
+        <div className="mt-4 space-y-4 border-t border-border/70 pt-4">
+          <p className="leading-relaxed text-foreground">{result.summary}</p>
           <div>
-            <h3 className="mb-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+            <h3 className="mb-2.5 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               {t.security_review()}
             </h3>
             <ul className="space-y-2">
               {result.risks.map((r, i) => (
-                <li key={i} className="rounded border border-border bg-background p-2.5">
-                  <div className="flex items-center gap-2">
+                <li key={i} className="rounded-lg border border-border/80 bg-surface/70 p-3">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={cn(
-                        "rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase",
+                        "rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase",
                         SEV[r.severity],
                       )}
                     >
@@ -146,11 +151,11 @@ export function ProfileAnalyzer({
                         }[r.severity]
                       }
                     </span>
-                    <span className="font-medium">{r.title}</span>
+                    <span className="font-medium text-foreground">{r.title}</span>
                   </div>
-                  <p className="mt-1 text-muted-foreground">{r.detail}</p>
-                  <p className="mt-1">
-                    <span className="text-muted-foreground">{t.fix()}</span>
+                  <p className="mt-1.5 leading-relaxed text-muted-foreground">{r.detail}</p>
+                  <p className="mt-1.5 text-foreground/90">
+                    <span className="font-medium text-muted-foreground">{t.fix()} </span>
                     {r.recommendation}
                   </p>
                 </li>
@@ -158,19 +163,19 @@ export function ProfileAnalyzer({
             </ul>
           </div>
           <div>
-            <h3 className="mb-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+            <h3 className="mb-2.5 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               {t.settings_explained()}
             </h3>
-            <dl className="space-y-2">
+            <dl className="divide-y divide-border/60 rounded-lg border border-border/70 bg-surface/50">
               {result.settings.map((s, i) => (
-                <div key={i}>
-                  <dt className="font-mono text-[12px] text-primary">{s.payload}</dt>
-                  <dd className="text-foreground/90">{s.explanation}</dd>
+                <div key={i} className="px-3 py-2.5">
+                  <dt className="font-mono text-[12px] font-medium text-primary">{s.payload}</dt>
+                  <dd className="mt-0.5 text-foreground/90">{s.explanation}</dd>
                 </div>
               ))}
             </dl>
           </div>
-          <p className="text-[11px] text-muted-foreground">{t.ai_caveat()}</p>
+          <p className="text-[11.5px] text-muted-foreground">{t.ai_caveat()}</p>
         </div>
       )}
     </div>

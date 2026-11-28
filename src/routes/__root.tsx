@@ -13,6 +13,7 @@ import { canonicalPathname } from "@/lib/canonical-path";
 import { EditorSessionProvider } from "@/lib/editor-session";
 import { LocaleProvider, useLocale, useT } from "@/lib/i18n";
 import { HTML_LANG, localizedPath, splitLocalePath } from "@/lib/locales";
+import { THEME_INIT_SCRIPT, ThemeProvider } from "@/lib/theme";
 import appCss from "../styles.css?url";
 
 function NotFoundComponent() {
@@ -92,8 +93,9 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#171d27" },
+      { name: "theme-color", content: "#11161f" },
     ],
+    scripts: [{ children: THEME_INIT_SCRIPT }],
     links: [
       {
         rel: "stylesheet",
@@ -113,14 +115,16 @@ export const Route = createRootRoute({
 function RootShell({ children }: { children: ReactNode }) {
   const { locale = "en" } = Route.useRouteContext();
   return (
-    <html lang={HTML_LANG[locale]}>
+    <html lang={HTML_LANG[locale]} className="dark" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body>
-        <LocaleProvider locale={locale}>
-          <EditorSessionProvider>{children}</EditorSessionProvider>
-        </LocaleProvider>
+        <ThemeProvider>
+          <LocaleProvider locale={locale}>
+            <EditorSessionProvider>{children}</EditorSessionProvider>
+          </LocaleProvider>
+        </ThemeProvider>
         <Scripts />
       </body>
     </html>

@@ -10,105 +10,80 @@ export const SOCIAL_IMAGE = `${SITE_URL}/og.png`;
 export const PAGES = {
   "/about": trustPages.en["/about"],
   "/privacy": trustPages.en["/privacy"],
-  "/binary-plist-editor": {
-    title: "Binary Plist Editor — Edit bplist00 Files Online Free",
-    description:
-      "Edit binary property list (bplist00) files online. Open, change keys and values in a tree, and save back as binary or XML plist. No Xcode, no command line, no upload.",
-  },
-  "/binary-plist-to-xml": {
-    title: "Binary Plist to XML — Free Online bplist00 Converter",
-    description:
-      "Convert binary plist (bplist00) files to readable XML online. A browser-based alternative to plutil -convert xml1 — instant, free, and your file never leaves your device.",
-  },
-  "/binary-plist-viewer": {
-    title: "Binary Plist Viewer — Open bplist00 Files Online",
-    description:
-      "View binary property list (bplist00) files online without a Mac. This free binary plist viewer renders bplist00 as a readable key / value tree in your browser — no plutil, no upload.",
-  },
   "/entitlements-editor": {
-    title: "Entitlements Editor — Edit & Validate .entitlements Online",
+    title: "Entitlements Editor Online | OpenPlist",
     description:
-      "Open, edit and validate Xcode .entitlements files in your browser. Catches wrong types, bad associated domains, get-task-allow in release builds and risky hardened-runtime exceptions.",
+      "Open, edit and validate Xcode .entitlements files in your browser. Catch wrong types, bad associated domains and risky signing exceptions locally.",
   },
   "/how-to-open-plist-on-windows": {
-    title: "How to open a .plist file on Windows (including binary plists)",
+    title: "How to Open a .plist File on Windows (XML & Binary)",
     description:
-      "Windows has no built-in plist support. Here is how to open, read and edit XML and binary .plist files on Windows — including binary bplist00 files — without installing anything.",
+      "Open, read and edit XML and binary (bplist00) .plist files on Windows right in your browser — no Xcode, no plutil and nothing uploaded.",
   },
   "/": {
-    title: "Plist Viewer & Editor — Open, Edit & Convert .plist Online",
+    title: "Plist Editor Online — Open & Edit XML or Binary .plist Files",
     description:
-      "Free online plist viewer and editor. Open XML, binary (bplist00) and OpenStep property lists, edit keys and values, and convert to XML, binary or JSON — all in your browser, nothing uploaded.",
+      "Free online plist editor and viewer. Open, edit & convert XML, binary (bplist00) and OpenStep .plist files in your browser — Windows, macOS & Linux, no upload.",
   },
   "/json-to-plist": {
-    title: "JSON to Plist Converter — Create XML or Binary Plists",
+    title: "JSON to Plist Converter Online | OpenPlist",
     description:
-      "Turn JSON into a valid Apple property list online. Export as XML or binary plist (bplist00), with full control over each value's type before you download. Free, no upload.",
+      "Turn JSON into a valid Apple property list online. Inspect and fix data types in a tree before exporting XML or binary plist (bplist00) — no upload.",
   },
   "/mobileconfig-editor": {
-    title: "Mobileconfig Viewer & Editor — Validate .mobileconfig Online",
+    title: "Mobileconfig Editor Online | OpenPlist",
     description:
-      "View, edit and validate Apple configuration profiles (.mobileconfig) in your browser, including signed profiles. Check PayloadUUID, identifiers and required keys, then download.",
+      "Inspect, edit and validate signed or unsigned .mobileconfig configuration profiles in your browser. Check PayloadUUIDs, keys and optional AI risk review.",
   },
   "/mobileprovision-viewer": {
-    title: "Mobileprovision Viewer — Inspect Provisioning Profiles Online",
+    title: "Mobileprovision Viewer Online | OpenPlist",
     description:
-      "Open .mobileprovision and .provisionprofile files in your browser. See expiry, team, App ID, devices, certificates and entitlements, catch problems, and extract the entitlements.",
+      "Open .mobileprovision and .provisionprofile files locally to check expiry, team, App ID, devices, certificates and extract entitlements — no upload.",
   },
   "/opencore-config-editor": {
-    title: "OpenCore config.plist Editor & Validator — Online, No Upload",
+    title: "OpenCore config.plist Editor Online | OpenPlist",
     description:
-      "View, edit and validate your OpenCore config.plist in the browser. Drag & drop, checks kext order, patches, SMBIOS, SIP and security settings, with a built-in Base64 ⇄ Hex converter. Works on Windows, Linux and macOS.",
-  },
-  "/plist-editor": {
-    title: "Plist Editor Online — Edit .plist Files Without Xcode",
-    description:
-      "Free online plist editor for XML and binary property lists. Edit keys, values and types in an Xcode-style tree, then save as XML or binary plist. Key order and value types preserved.",
+      "Edit and validate OpenCore config.plist in your browser. Checks kext order, patches, SMBIOS, SIP and includes a Base64 ⇄ Hex converter — no upload.",
   },
   "/plist-to-json": {
-    title: "Plist to JSON Converter — XML & Binary Plist to JSON",
+    title: "Plist to JSON Converter Online | OpenPlist",
     description:
-      "Convert XML, binary (bplist00) and OpenStep plist files to clean JSON online. Free, fast and private — your property list is converted entirely in your browser.",
+      "Convert XML, binary (bplist00) and OpenStep plist files to clean JSON online. Preview types, copy or download instantly — 100% local in your browser.",
   },
   "/plist-to-xml": {
-    title: "Plist to XML Converter — Binary & OpenStep to XML",
+    title: "Plist to XML Converter Online | OpenPlist",
     description:
-      "Convert any Apple property list — binary bplist00 or OpenStep — to clean, indented XML plist format online. Types and key order preserved; nothing is uploaded.",
-  },
-  "/plist-viewer": {
-    title: "Plist Viewer — Open & View .plist Files Online Free",
-    description:
-      "View XML, binary (bplist00) and OpenStep .plist files as a clean key / type / value tree. Free online plist viewer that runs entirely in your browser — no Xcode, no upload.",
+      "Convert binary (bplist00) and OpenStep property lists to indented XML online. Free browser alternative to plutil -convert xml1 with zero uploads.",
   },
   "/strings-editor": {
-    title: ".strings Editor — Edit & Validate Localizable.strings Online",
+    title: ".strings Editor Online | OpenPlist",
     description:
-      "Open, edit and validate iOS/macOS .strings localization files in your browser. Catches non-string values, duplicate keys and broken placeholders, then downloads a clean file with key order preserved.",
+      "Open, edit and validate iOS/macOS .strings localization files in your browser. Catch duplicate keys and non-string values with key order preserved.",
   },
   "/stringsdict-editor": {
-    title: ".stringsdict Editor — Edit iOS Plural Rules Online",
+    title: ".stringsdict Editor Online | OpenPlist",
     description:
-      "Open, edit and validate .stringsdict plural-rule files in your browser. Checks NSStringLocalizedFormatKey, plural categories and format specs, with key order and types preserved.",
+      "Open, edit and validate .stringsdict plural-rule files online. Checks NSStringLocalizedFormatKey, CLDR plural categories and value types locally.",
   },
   "/what-is-a-plist-file": {
-    title: "What is a .plist file? XML vs binary property lists explained",
+    title: "What Is a .plist File? Format, Data Types & How to Open One",
     description:
       "A plain-English explanation of Apple property list files: what they store, the difference between XML, binary and OpenStep formats, and how to open one.",
   },
   "/xcconfig-editor": {
-    title: "xcconfig Editor — View, Edit & Validate Xcode Build Settings Online",
+    title: "xcconfig Editor Online | OpenPlist",
     description:
-      "Open, edit and validate Xcode .xcconfig build configuration files in your browser. Checks syntax, conditions, #include, YES/NO values, deployment targets, Team IDs and risky settings. Nothing is uploaded.",
+      "Open, edit and validate Xcode .xcconfig build settings in your browser. Checks syntax, conditions, includes and risky flags while keeping comments intact.",
   },
   "/xml-to-plist": {
-    title: "XML to Plist Converter — Validate & Export Binary Plist",
+    title: "XML to Plist Converter Online | OpenPlist",
     description:
-      "Convert XML property list markup to a valid plist online. Validate the syntax, browse it as a tree, and export as binary plist (bplist00) or JSON — free, in your browser.",
+      "Validate XML property list markup, browse keys and value types in a tree, and export binary plist (bplist00) or JSON online — free and browser-only.",
   },
   "/xml-vs-binary-plist": {
-    title: "XML vs binary plist: differences, and how to convert between them",
+    title: "XML vs Binary Plist: Key Differences & How to Convert",
     description:
-      "Apple property lists come as readable XML (xml1) or compact binary (binary1 / bplist00). Learn how they differ, which one your file is, and convert between them in your browser.",
+      "Understand XML (xml1) vs binary (bplist00) Apple property lists: readability, size, type preservation and lossless browser conversion both ways.",
   },
 } as const;
 

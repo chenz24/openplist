@@ -1,29 +1,52 @@
-import { ToolPage } from "@/components/site/ToolPage";
+import { GuidePage } from "@/components/site/GuidePage";
 
 export function Page() {
   return (
-    <ToolPage
-      h1="How to open a .plist file on Windows"
-      tagline="Windows has no built-in property list support, and binary plists look like gibberish in Notepad. Drop the file below to read and edit it right away."
+    <GuidePage
+      h1="How to Open a .plist File on Windows"
+      tagline="Windows has no built-in property list viewer, and binary plists look like gibberish in Notepad. Here are three practical ways to open, read and edit a .plist file on Windows — XML or binary (bplist00)."
       bullets={[
-        "Works with binary plists",
-        "No install, no Xcode",
-        "Edit and save back",
-        "Nothing uploaded",
+        "Works on Windows 10 & Windows 11",
+        "Handles binary (bplist00) & XML",
+        "No Mac or Xcode needed",
+        "100% browser-local option",
       ]}
+      primaryCta={{
+        to: "/",
+        label: {
+          en: "Open a .plist file on Windows now",
+          zh: "立即在 Windows 浏览器中打开 .plist",
+          ja: "今すぐ Windows ブラウザーで .plist を開く",
+        },
+      }}
+      secondaryCta={{
+        to: "/plist-to-xml",
+        label: {
+          en: "Convert binary plist to XML",
+          zh: "二进制 plist 转 XML",
+          ja: "バイナリ plist を XML に変換",
+        },
+      }}
       sections={[
         {
-          heading: "Option 1 — open it here",
+          heading: "Option 1 — open a .plist file on Windows in your browser",
           body: (
             <ol className="list-decimal space-y-1.5 pl-5">
-              <li>Drop the .plist file onto the editor above.</li>
-              <li>Read it as a key / type / value tree, or as XML on the right.</li>
-              <li>Edit any value, then use Download to save it as XML or binary.</li>
+              <li>
+                Open OpenPlist in Chrome, Edge or Firefox on Windows and drop your{" "}
+                <code className="font-mono text-foreground">.plist</code> file onto the page.
+              </li>
+              <li>
+                Read it as a typed key / type / value tree or inspect the indented XML output on the
+                right — both XML and binary{" "}
+                <code className="font-mono text-foreground">bplist00</code> files decode locally.
+              </li>
+              <li>Edit any key or value if needed, then download back as XML or binary plist.</li>
             </ol>
           ),
         },
         {
-          heading: "First, check which format you have",
+          heading: "First, check which .plist format you have on Windows",
           body: (
             <p>
               Apple property lists come in two common serializations. If the file starts with{" "}
@@ -31,78 +54,85 @@ export function Page() {
               PropertyList-1.0 DTD, it is an XML plist (Apple calls this format{" "}
               <code className="font-mono text-foreground">xml1</code>). If the first bytes are{" "}
               <code className="font-mono text-foreground">bplist00</code> followed by unreadable
-              symbols, it is a binary plist (
-              <code className="font-mono text-foreground">binary1</code>) — a text editor cannot
-              help with those.
+              symbols in Windows Notepad, it is a binary plist (
+              <code className="font-mono text-foreground">binary1</code>) — a plain text editor on
+              Windows cannot decode it directly.
             </p>
           ),
         },
         {
-          heading: "Option 2 — a text editor (XML plists only)",
+          heading: "Option 2 — Windows text editor (XML plists only)",
           body: (
             <p>
-              XML plists open fine in Notepad, Notepad++ or VS Code. Be careful editing by hand:
-              every <code className="font-mono text-foreground">&lt;key&gt;</code> must be followed
-              by exactly one value element, tags are case-sensitive, and{" "}
+              XML plists open cleanly in Windows Notepad, Notepad++ or VS Code. Be careful editing
+              by hand: every <code className="font-mono text-foreground">&lt;key&gt;</code> must be
+              followed by exactly one value element, tags are case-sensitive, and{" "}
               <code className="font-mono text-foreground">&lt;integer&gt;1&lt;/integer&gt;</code>{" "}
               and <code className="font-mono text-foreground">&lt;real&gt;1.0&lt;/real&gt;</code>{" "}
-              are different types that Apple's PropertyListSerialization treats differently. A
-              misplaced tag makes the whole file unreadable to macOS.
+              are distinct types in Apple's PropertyListSerialization. A misplaced tag makes the
+              entire file unreadable to macOS.
             </p>
           ),
         },
         {
-          heading: "Option 3 — the command line",
+          heading: "Option 3 — Windows command line with Python",
           body: (
             <p>
               On a Mac you would run{" "}
               <code className="font-mono text-foreground">plutil -convert xml1 file.plist</code> to
-              turn a binary plist into readable XML — but plutil does not exist on Windows. With
-              Python installed, the standard library reads both formats:{" "}
+              turn a binary plist into readable XML — but{" "}
+              <code className="font-mono text-foreground">plutil</code> does not exist on Windows.
+              With Python installed on Windows, the standard{" "}
+              <code className="font-mono text-foreground">plistlib</code> module reads both XML and
+              binary files:{" "}
               <code className="font-mono text-foreground">
                 python -c "import plistlib,sys;print(plistlib.load(open(sys.argv[1],'rb')))"
                 file.plist
               </code>
-              . Useful in scripts, less pleasant for editing by hand — which is what the editor
-              above is for.
+              . Useful for automation scripts, though slower for interactive inspection than a
+              browser tree.
             </p>
           ),
         },
         {
-          heading: "Which files you are likely dealing with",
+          heading: "Common .plist files people open on Windows",
           body: (
             <p>
-              An Info.plist or .entitlements file from an iOS or macOS project, an OpenCore
-              config.plist for a Hackintosh build, a .mobileconfig configuration profile, a
-              .mobileprovision provisioning profile, or user defaults copied out of
-              ~/Library/Preferences on a Mac. All of them are property lists and open here,
-              including signed profiles.
+              Developers and power users on Windows most often open an Xcode{" "}
+              <code className="font-mono text-foreground">Info.plist</code> or{" "}
+              <code className="font-mono text-foreground">.entitlements</code> file, an OpenCore{" "}
+              <code className="font-mono text-foreground">config.plist</code> for a Hackintosh
+              build, a <code className="font-mono text-foreground">.mobileconfig</code>{" "}
+              configuration profile, a{" "}
+              <code className="font-mono text-foreground">.mobileprovision</code> provisioning
+              profile, or macOS preference files from{" "}
+              <code className="font-mono text-foreground">~/Library/Preferences</code>.
             </p>
           ),
         },
       ]}
       faq={[
         {
-          q: "Is there a plist editor for Windows I need to install?",
-          a: "There are desktop options, but for viewing and small edits this browser editor covers both XML and binary files with nothing to install.",
+          q: "Do I need to install desktop software to open a .plist file on Windows?",
+          a: "No. Modern browsers on Windows 10 and Windows 11 can decode, inspect and re-encode both XML and binary (bplist00) .plist files locally with zero installation.",
         },
         {
-          q: "Will my file be uploaded?",
-          a: "No. It is parsed and written entirely inside your browser — the same job plutil does on a Mac, without sending the file anywhere.",
+          q: "Will my .plist file be uploaded when I open it on Windows?",
+          a: "No. Parsing and exporting run entirely inside your browser on Windows — nothing leaves your computer.",
         },
         {
-          q: "Can I save it back in the original format?",
-          a: "Yes — download it again as an XML plist (xml1) or a binary plist (binary1).",
+          q: "Can I save a binary plist back in its original format on Windows?",
+          a: "Yes — after inspecting or editing in OpenPlist, download it back as either an XML plist (xml1) or a binary plist (bplist00).",
         },
         {
-          q: "Why does Notepad show bplist00 and garbage?",
-          a: "That is a binary plist, Apple's compact serialization. Convert it to XML first — the editor above does that on open.",
+          q: "Why does Windows Notepad show bplist00 and garbage characters?",
+          a: "That means the file is a binary plist, Apple's compact binary encoding. Convert it to XML first using the Plist to XML converter or open it directly in OpenPlist.",
         },
       ]}
       related={[
-        { to: "/plist-editor", label: "Plist editor" },
-        { to: "/binary-plist-viewer", label: "Binary plist viewer" },
-        { to: "/what-is-a-plist-file", label: "What is a plist file?" },
+        { to: "/", label: "Editor" },
+        { to: "/plist-to-xml", label: "Plist to XML" },
+        { to: "/what-is-a-plist-file", label: "What is a .plist file?" },
         { to: "/xml-vs-binary-plist", label: "XML vs binary plist" },
       ]}
     />

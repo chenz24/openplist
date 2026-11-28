@@ -7,39 +7,43 @@ export function Page() {
   return (
     <ToolPage
       h1="OpenCore config.plist Editor"
-      tagline="Drop your EFI/OC/config.plist to view and edit it in a tree, catch the mistakes that stop a Hackintosh from booting, and download it with key order and data types untouched."
+      tagline="Drop your EFI/OC/config.plist into this OpenCore config.plist editor to inspect it in a tree, catch Hackintosh boot mistakes, and download with key order and data types intact."
       kind="opencore"
-      bullets={["Drag & drop", "Validates OpenCore schema", "Base64 ⇄ Hex", "Never uploaded"]}
+      bullets={[
+        "Validates OpenCore config.plist schema",
+        "Checks kext order & SMBIOS",
+        "Built-in Base64 ⇄ Hex converter",
+        "Never uploaded",
+      ]}
       sectionWidgets={{ [locale === "en" ? 0 : 1]: <DataConverter /> }}
       sections={[
         {
-          heading: "Base64 ⇄ Hex converter",
+          heading: "Base64 ⇄ Hex converter for OpenCore config.plist data",
           body: (
-            <>
-              <p>
-                Guides such as Dortania list values like AAPL,ig-platform-id in hex, while the XML
-                file stores them as Base64. Convert here, or type a hex value straight into a data
-                field in the tree as <code className="font-mono text-foreground">0x07009B3E</code>{" "}
-                or <code className="font-mono text-foreground">&lt;07009B3E&gt;</code>.
-              </p>
-            </>
+            <p>
+              OpenCore guides such as Dortania list values like AAPL,ig-platform-id in hex, while
+              config.plist stores them as Base64{" "}
+              <code className="font-mono text-foreground">&lt;data&gt;</code>. Convert here, or type
+              a hex value straight into any data field in this OpenCore config.plist editor as{" "}
+              <code className="font-mono text-foreground">0x07009B3E</code> or{" "}
+              <code className="font-mono text-foreground">&lt;07009B3E&gt;</code>.
+            </p>
           ),
         },
         {
-          heading: "What gets checked",
+          heading: "What this OpenCore config.plist editor validates",
           body: (
             <ul className="list-disc space-y-1.5 pl-5">
               <li>
-                All eight top-level sections exist and are dictionaries: ACPI, Booter,
+                All eight OpenCore config.plist sections exist and are dictionaries: ACPI, Booter,
                 DeviceProperties, Kernel, Misc, NVRAM, PlatformInfo, UEFI
               </li>
               <li>
-                Entries in ACPI, Booter and Kernel lists, and in Misc › Tools and UEFI › Drivers,
-                have the required fields with the right types; MinKernel/MaxKernel are Darwin
-                versions
+                Entries in ACPI, Booter, Kernel, Misc › Tools and UEFI › Drivers have required
+                fields and valid Darwin MinKernel/MaxKernel versions
               </li>
               <li>
-                Lilu.kext is loaded before its plugins (WhateverGreen, VirtualSMC, AppleALC…);
+                Lilu.kext loads before its plugins (WhateverGreen, VirtualSMC, AppleALC…); flags
                 duplicate kexts, SSDTs and drivers
               </li>
               <li>Patch Find/Replace lengths match; Mask/ReplaceMask lengths are valid</li>
@@ -50,7 +54,7 @@ export function Page() {
                 boot-args that weaken security
               </li>
               <li>
-                Leftover #WARNING keys from Sample.plist; DeviceProperties keys that aren't PCI
+                Leftover #WARNING keys from Sample.plist; DeviceProperties keys that are not PCI
                 paths
               </li>
             </ul>
@@ -59,20 +63,20 @@ export function Page() {
       ]}
       faq={[
         {
-          q: "Does this replace ocvalidate?",
-          a: "No. It catches common mistakes instantly in the browser, but ocvalidate from your exact OpenCore release is still the reference check.",
+          q: "Does this OpenCore config.plist editor replace ocvalidate?",
+          a: "No. It catches common OpenCore config.plist mistakes instantly in the browser, but ocvalidate from your exact OpenCore release remains the reference check.",
         },
         {
-          q: "Is my serial number uploaded?",
-          a: "No. The file is read and edited locally in your browser, so SMBIOS values never leave your computer.",
+          q: "Is my OpenCore SMBIOS serial number uploaded?",
+          a: "No. Your config.plist is read and edited locally in your browser, so SMBIOS values never leave your computer.",
         },
         {
-          q: "Does it work on Windows?",
-          a: "Yes — any modern browser on Windows, Linux or macOS, with no ProperTree or Python install.",
+          q: "Can I edit OpenCore config.plist on Windows?",
+          a: "Yes — this OpenCore config.plist editor works in any modern browser on Windows, Linux or macOS without installing ProperTree or Python.",
         },
       ]}
       related={[
-        { to: "/plist-editor", label: "Plist editor" },
+        { to: "/", label: "Editor" },
         { to: "/how-to-open-plist-on-windows", label: "Open a plist on Windows" },
         { to: "/xcconfig-editor", label: "xcconfig editor" },
       ]}

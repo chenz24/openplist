@@ -23,6 +23,14 @@ export interface ParsedPlist {
   signedBy?: string[];
 }
 
+function decodeTextBytes(bytes: Uint8Array): string {
+  if (bytes.length >= 2) {
+    if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes);
+    if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes);
+  }
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
 /** Detect the plist flavour and parse it without losing types or key order. */
 export function parsePlist(input: Uint8Array | string): ParsedPlist {
   if (typeof input !== "string") {
@@ -32,7 +40,7 @@ export function parsePlist(input: Uint8Array | string): ParsedPlist {
   if (typeof input !== "string" && isBinaryPlist(input)) {
     return { value: parseBinaryPlist(input), format: "binary" };
   }
-  const text = typeof input === "string" ? input : new TextDecoder().decode(input);
+  const text = typeof input === "string" ? input : decodeTextBytes(input);
   const trimmed = text.replace(/^\uFEFF/, "").trimStart();
   if (!trimmed) throw new Error("The file is empty.");
   if (

@@ -12,19 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LocaleRouteImport } from './routes/$locale'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as BinaryPlistEditorRouteImport } from './routes/binary-plist-editor'
-import { Route as BinaryPlistToXmlRouteImport } from './routes/binary-plist-to-xml'
-import { Route as BinaryPlistViewerRouteImport } from './routes/binary-plist-viewer'
 import { Route as EntitlementsEditorRouteImport } from './routes/entitlements-editor'
 import { Route as HowToOpenPlistOnWindowsRouteImport } from './routes/how-to-open-plist-on-windows'
 import { Route as JsonToPlistRouteImport } from './routes/json-to-plist'
 import { Route as MobileconfigEditorRouteImport } from './routes/mobileconfig-editor'
 import { Route as MobileprovisionViewerRouteImport } from './routes/mobileprovision-viewer'
 import { Route as OpencoreConfigEditorRouteImport } from './routes/opencore-config-editor'
-import { Route as PlistEditorRouteImport } from './routes/plist-editor'
 import { Route as PlistToJsonRouteImport } from './routes/plist-to-json'
 import { Route as PlistToXmlRouteImport } from './routes/plist-to-xml'
-import { Route as PlistViewerRouteImport } from './routes/plist-viewer'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StringsEditorRouteImport } from './routes/strings-editor'
@@ -35,19 +30,14 @@ import { Route as XmlToPlistRouteImport } from './routes/xml-to-plist'
 import { Route as XmlVsBinaryPlistRouteImport } from './routes/xml-vs-binary-plist'
 import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
 import { Route as LocaleAboutRouteImport } from './routes/$locale/about'
-import { Route as LocaleBinaryPlistEditorRouteImport } from './routes/$locale/binary-plist-editor'
-import { Route as LocaleBinaryPlistToXmlRouteImport } from './routes/$locale/binary-plist-to-xml'
-import { Route as LocaleBinaryPlistViewerRouteImport } from './routes/$locale/binary-plist-viewer'
 import { Route as LocaleEntitlementsEditorRouteImport } from './routes/$locale/entitlements-editor'
 import { Route as LocaleHowToOpenPlistOnWindowsRouteImport } from './routes/$locale/how-to-open-plist-on-windows'
 import { Route as LocaleJsonToPlistRouteImport } from './routes/$locale/json-to-plist'
 import { Route as LocaleMobileconfigEditorRouteImport } from './routes/$locale/mobileconfig-editor'
 import { Route as LocaleMobileprovisionViewerRouteImport } from './routes/$locale/mobileprovision-viewer'
 import { Route as LocaleOpencoreConfigEditorRouteImport } from './routes/$locale/opencore-config-editor'
-import { Route as LocalePlistEditorRouteImport } from './routes/$locale/plist-editor'
 import { Route as LocalePlistToJsonRouteImport } from './routes/$locale/plist-to-json'
 import { Route as LocalePlistToXmlRouteImport } from './routes/$locale/plist-to-xml'
-import { Route as LocalePlistViewerRouteImport } from './routes/$locale/plist-viewer'
 import { Route as LocalePrivacyRouteImport } from './routes/$locale/privacy'
 import { Route as LocaleStringsEditorRouteImport } from './routes/$locale/strings-editor'
 import { Route as LocaleStringsdictEditorRouteImport } from './routes/$locale/stringsdict-editor'
@@ -69,21 +59,6 @@ const LocaleRoute = LocaleRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BinaryPlistEditorRoute = BinaryPlistEditorRouteImport.update({
-  id: '/binary-plist-editor',
-  path: '/binary-plist-editor',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BinaryPlistToXmlRoute = BinaryPlistToXmlRouteImport.update({
-  id: '/binary-plist-to-xml',
-  path: '/binary-plist-to-xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BinaryPlistViewerRoute = BinaryPlistViewerRouteImport.update({
-  id: '/binary-plist-viewer',
-  path: '/binary-plist-viewer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EntitlementsEditorRoute = EntitlementsEditorRouteImport.update({
@@ -116,11 +91,6 @@ const OpencoreConfigEditorRoute = OpencoreConfigEditorRouteImport.update({
   path: '/opencore-config-editor',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PlistEditorRoute = PlistEditorRouteImport.update({
-  id: '/plist-editor',
-  path: '/plist-editor',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PlistToJsonRoute = PlistToJsonRouteImport.update({
   id: '/plist-to-json',
   path: '/plist-to-json',
@@ -129,11 +99,6 @@ const PlistToJsonRoute = PlistToJsonRouteImport.update({
 const PlistToXmlRoute = PlistToXmlRouteImport.update({
   id: '/plist-to-xml',
   path: '/plist-to-xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlistViewerRoute = PlistViewerRouteImport.update({
-  id: '/plist-viewer',
-  path: '/plist-viewer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -186,21 +151,6 @@ const LocaleAboutRoute = LocaleAboutRouteImport.update({
   path: '/about',
   getParentRoute: () => LocaleRoute,
 } as any)
-const LocaleBinaryPlistEditorRoute = LocaleBinaryPlistEditorRouteImport.update({
-  id: '/binary-plist-editor',
-  path: '/binary-plist-editor',
-  getParentRoute: () => LocaleRoute,
-} as any)
-const LocaleBinaryPlistToXmlRoute = LocaleBinaryPlistToXmlRouteImport.update({
-  id: '/binary-plist-to-xml',
-  path: '/binary-plist-to-xml',
-  getParentRoute: () => LocaleRoute,
-} as any)
-const LocaleBinaryPlistViewerRoute = LocaleBinaryPlistViewerRouteImport.update({
-  id: '/binary-plist-viewer',
-  path: '/binary-plist-viewer',
-  getParentRoute: () => LocaleRoute,
-} as any)
 const LocaleEntitlementsEditorRoute =
   LocaleEntitlementsEditorRouteImport.update({
     id: '/entitlements-editor',
@@ -236,11 +186,6 @@ const LocaleOpencoreConfigEditorRoute =
     path: '/opencore-config-editor',
     getParentRoute: () => LocaleRoute,
   } as any)
-const LocalePlistEditorRoute = LocalePlistEditorRouteImport.update({
-  id: '/plist-editor',
-  path: '/plist-editor',
-  getParentRoute: () => LocaleRoute,
-} as any)
 const LocalePlistToJsonRoute = LocalePlistToJsonRouteImport.update({
   id: '/plist-to-json',
   path: '/plist-to-json',
@@ -249,11 +194,6 @@ const LocalePlistToJsonRoute = LocalePlistToJsonRouteImport.update({
 const LocalePlistToXmlRoute = LocalePlistToXmlRouteImport.update({
   id: '/plist-to-xml',
   path: '/plist-to-xml',
-  getParentRoute: () => LocaleRoute,
-} as any)
-const LocalePlistViewerRoute = LocalePlistViewerRouteImport.update({
-  id: '/plist-viewer',
-  path: '/plist-viewer',
   getParentRoute: () => LocaleRoute,
 } as any)
 const LocalePrivacyRoute = LocalePrivacyRouteImport.update({
@@ -296,19 +236,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteWithChildren
   '/about': typeof AboutRoute
-  '/binary-plist-editor': typeof BinaryPlistEditorRoute
-  '/binary-plist-to-xml': typeof BinaryPlistToXmlRoute
-  '/binary-plist-viewer': typeof BinaryPlistViewerRoute
   '/entitlements-editor': typeof EntitlementsEditorRoute
   '/how-to-open-plist-on-windows': typeof HowToOpenPlistOnWindowsRoute
   '/json-to-plist': typeof JsonToPlistRoute
   '/mobileconfig-editor': typeof MobileconfigEditorRoute
   '/mobileprovision-viewer': typeof MobileprovisionViewerRoute
   '/opencore-config-editor': typeof OpencoreConfigEditorRoute
-  '/plist-editor': typeof PlistEditorRoute
   '/plist-to-json': typeof PlistToJsonRoute
   '/plist-to-xml': typeof PlistToXmlRoute
-  '/plist-viewer': typeof PlistViewerRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/strings-editor': typeof StringsEditorRoute
@@ -318,19 +253,14 @@ export interface FileRoutesByFullPath {
   '/xml-to-plist': typeof XmlToPlistRoute
   '/xml-vs-binary-plist': typeof XmlVsBinaryPlistRoute
   '/$locale/about': typeof LocaleAboutRoute
-  '/$locale/binary-plist-editor': typeof LocaleBinaryPlistEditorRoute
-  '/$locale/binary-plist-to-xml': typeof LocaleBinaryPlistToXmlRoute
-  '/$locale/binary-plist-viewer': typeof LocaleBinaryPlistViewerRoute
   '/$locale/entitlements-editor': typeof LocaleEntitlementsEditorRoute
   '/$locale/how-to-open-plist-on-windows': typeof LocaleHowToOpenPlistOnWindowsRoute
   '/$locale/json-to-plist': typeof LocaleJsonToPlistRoute
   '/$locale/mobileconfig-editor': typeof LocaleMobileconfigEditorRoute
   '/$locale/mobileprovision-viewer': typeof LocaleMobileprovisionViewerRoute
   '/$locale/opencore-config-editor': typeof LocaleOpencoreConfigEditorRoute
-  '/$locale/plist-editor': typeof LocalePlistEditorRoute
   '/$locale/plist-to-json': typeof LocalePlistToJsonRoute
   '/$locale/plist-to-xml': typeof LocalePlistToXmlRoute
-  '/$locale/plist-viewer': typeof LocalePlistViewerRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
   '/$locale/strings-editor': typeof LocaleStringsEditorRoute
   '/$locale/stringsdict-editor': typeof LocaleStringsdictEditorRoute
@@ -343,19 +273,14 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/binary-plist-editor': typeof BinaryPlistEditorRoute
-  '/binary-plist-to-xml': typeof BinaryPlistToXmlRoute
-  '/binary-plist-viewer': typeof BinaryPlistViewerRoute
   '/entitlements-editor': typeof EntitlementsEditorRoute
   '/how-to-open-plist-on-windows': typeof HowToOpenPlistOnWindowsRoute
   '/json-to-plist': typeof JsonToPlistRoute
   '/mobileconfig-editor': typeof MobileconfigEditorRoute
   '/mobileprovision-viewer': typeof MobileprovisionViewerRoute
   '/opencore-config-editor': typeof OpencoreConfigEditorRoute
-  '/plist-editor': typeof PlistEditorRoute
   '/plist-to-json': typeof PlistToJsonRoute
   '/plist-to-xml': typeof PlistToXmlRoute
-  '/plist-viewer': typeof PlistViewerRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/strings-editor': typeof StringsEditorRoute
@@ -365,19 +290,14 @@ export interface FileRoutesByTo {
   '/xml-to-plist': typeof XmlToPlistRoute
   '/xml-vs-binary-plist': typeof XmlVsBinaryPlistRoute
   '/$locale/about': typeof LocaleAboutRoute
-  '/$locale/binary-plist-editor': typeof LocaleBinaryPlistEditorRoute
-  '/$locale/binary-plist-to-xml': typeof LocaleBinaryPlistToXmlRoute
-  '/$locale/binary-plist-viewer': typeof LocaleBinaryPlistViewerRoute
   '/$locale/entitlements-editor': typeof LocaleEntitlementsEditorRoute
   '/$locale/how-to-open-plist-on-windows': typeof LocaleHowToOpenPlistOnWindowsRoute
   '/$locale/json-to-plist': typeof LocaleJsonToPlistRoute
   '/$locale/mobileconfig-editor': typeof LocaleMobileconfigEditorRoute
   '/$locale/mobileprovision-viewer': typeof LocaleMobileprovisionViewerRoute
   '/$locale/opencore-config-editor': typeof LocaleOpencoreConfigEditorRoute
-  '/$locale/plist-editor': typeof LocalePlistEditorRoute
   '/$locale/plist-to-json': typeof LocalePlistToJsonRoute
   '/$locale/plist-to-xml': typeof LocalePlistToXmlRoute
-  '/$locale/plist-viewer': typeof LocalePlistViewerRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
   '/$locale/strings-editor': typeof LocaleStringsEditorRoute
   '/$locale/stringsdict-editor': typeof LocaleStringsdictEditorRoute
@@ -392,19 +312,14 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteWithChildren
   '/about': typeof AboutRoute
-  '/binary-plist-editor': typeof BinaryPlistEditorRoute
-  '/binary-plist-to-xml': typeof BinaryPlistToXmlRoute
-  '/binary-plist-viewer': typeof BinaryPlistViewerRoute
   '/entitlements-editor': typeof EntitlementsEditorRoute
   '/how-to-open-plist-on-windows': typeof HowToOpenPlistOnWindowsRoute
   '/json-to-plist': typeof JsonToPlistRoute
   '/mobileconfig-editor': typeof MobileconfigEditorRoute
   '/mobileprovision-viewer': typeof MobileprovisionViewerRoute
   '/opencore-config-editor': typeof OpencoreConfigEditorRoute
-  '/plist-editor': typeof PlistEditorRoute
   '/plist-to-json': typeof PlistToJsonRoute
   '/plist-to-xml': typeof PlistToXmlRoute
-  '/plist-viewer': typeof PlistViewerRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/strings-editor': typeof StringsEditorRoute
@@ -414,19 +329,14 @@ export interface FileRoutesById {
   '/xml-to-plist': typeof XmlToPlistRoute
   '/xml-vs-binary-plist': typeof XmlVsBinaryPlistRoute
   '/$locale/about': typeof LocaleAboutRoute
-  '/$locale/binary-plist-editor': typeof LocaleBinaryPlistEditorRoute
-  '/$locale/binary-plist-to-xml': typeof LocaleBinaryPlistToXmlRoute
-  '/$locale/binary-plist-viewer': typeof LocaleBinaryPlistViewerRoute
   '/$locale/entitlements-editor': typeof LocaleEntitlementsEditorRoute
   '/$locale/how-to-open-plist-on-windows': typeof LocaleHowToOpenPlistOnWindowsRoute
   '/$locale/json-to-plist': typeof LocaleJsonToPlistRoute
   '/$locale/mobileconfig-editor': typeof LocaleMobileconfigEditorRoute
   '/$locale/mobileprovision-viewer': typeof LocaleMobileprovisionViewerRoute
   '/$locale/opencore-config-editor': typeof LocaleOpencoreConfigEditorRoute
-  '/$locale/plist-editor': typeof LocalePlistEditorRoute
   '/$locale/plist-to-json': typeof LocalePlistToJsonRoute
   '/$locale/plist-to-xml': typeof LocalePlistToXmlRoute
-  '/$locale/plist-viewer': typeof LocalePlistViewerRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
   '/$locale/strings-editor': typeof LocaleStringsEditorRoute
   '/$locale/stringsdict-editor': typeof LocaleStringsdictEditorRoute
@@ -442,19 +352,14 @@ export interface FileRouteTypes {
     | '/'
     | '/$locale'
     | '/about'
-    | '/binary-plist-editor'
-    | '/binary-plist-to-xml'
-    | '/binary-plist-viewer'
     | '/entitlements-editor'
     | '/how-to-open-plist-on-windows'
     | '/json-to-plist'
     | '/mobileconfig-editor'
     | '/mobileprovision-viewer'
     | '/opencore-config-editor'
-    | '/plist-editor'
     | '/plist-to-json'
     | '/plist-to-xml'
-    | '/plist-viewer'
     | '/privacy'
     | '/sitemap.xml'
     | '/strings-editor'
@@ -464,19 +369,14 @@ export interface FileRouteTypes {
     | '/xml-to-plist'
     | '/xml-vs-binary-plist'
     | '/$locale/about'
-    | '/$locale/binary-plist-editor'
-    | '/$locale/binary-plist-to-xml'
-    | '/$locale/binary-plist-viewer'
     | '/$locale/entitlements-editor'
     | '/$locale/how-to-open-plist-on-windows'
     | '/$locale/json-to-plist'
     | '/$locale/mobileconfig-editor'
     | '/$locale/mobileprovision-viewer'
     | '/$locale/opencore-config-editor'
-    | '/$locale/plist-editor'
     | '/$locale/plist-to-json'
     | '/$locale/plist-to-xml'
-    | '/$locale/plist-viewer'
     | '/$locale/privacy'
     | '/$locale/strings-editor'
     | '/$locale/stringsdict-editor'
@@ -489,19 +389,14 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
-    | '/binary-plist-editor'
-    | '/binary-plist-to-xml'
-    | '/binary-plist-viewer'
     | '/entitlements-editor'
     | '/how-to-open-plist-on-windows'
     | '/json-to-plist'
     | '/mobileconfig-editor'
     | '/mobileprovision-viewer'
     | '/opencore-config-editor'
-    | '/plist-editor'
     | '/plist-to-json'
     | '/plist-to-xml'
-    | '/plist-viewer'
     | '/privacy'
     | '/sitemap.xml'
     | '/strings-editor'
@@ -511,19 +406,14 @@ export interface FileRouteTypes {
     | '/xml-to-plist'
     | '/xml-vs-binary-plist'
     | '/$locale/about'
-    | '/$locale/binary-plist-editor'
-    | '/$locale/binary-plist-to-xml'
-    | '/$locale/binary-plist-viewer'
     | '/$locale/entitlements-editor'
     | '/$locale/how-to-open-plist-on-windows'
     | '/$locale/json-to-plist'
     | '/$locale/mobileconfig-editor'
     | '/$locale/mobileprovision-viewer'
     | '/$locale/opencore-config-editor'
-    | '/$locale/plist-editor'
     | '/$locale/plist-to-json'
     | '/$locale/plist-to-xml'
-    | '/$locale/plist-viewer'
     | '/$locale/privacy'
     | '/$locale/strings-editor'
     | '/$locale/stringsdict-editor'
@@ -537,19 +427,14 @@ export interface FileRouteTypes {
     | '/'
     | '/$locale'
     | '/about'
-    | '/binary-plist-editor'
-    | '/binary-plist-to-xml'
-    | '/binary-plist-viewer'
     | '/entitlements-editor'
     | '/how-to-open-plist-on-windows'
     | '/json-to-plist'
     | '/mobileconfig-editor'
     | '/mobileprovision-viewer'
     | '/opencore-config-editor'
-    | '/plist-editor'
     | '/plist-to-json'
     | '/plist-to-xml'
-    | '/plist-viewer'
     | '/privacy'
     | '/sitemap.xml'
     | '/strings-editor'
@@ -559,19 +444,14 @@ export interface FileRouteTypes {
     | '/xml-to-plist'
     | '/xml-vs-binary-plist'
     | '/$locale/about'
-    | '/$locale/binary-plist-editor'
-    | '/$locale/binary-plist-to-xml'
-    | '/$locale/binary-plist-viewer'
     | '/$locale/entitlements-editor'
     | '/$locale/how-to-open-plist-on-windows'
     | '/$locale/json-to-plist'
     | '/$locale/mobileconfig-editor'
     | '/$locale/mobileprovision-viewer'
     | '/$locale/opencore-config-editor'
-    | '/$locale/plist-editor'
     | '/$locale/plist-to-json'
     | '/$locale/plist-to-xml'
-    | '/$locale/plist-viewer'
     | '/$locale/privacy'
     | '/$locale/strings-editor'
     | '/$locale/stringsdict-editor'
@@ -586,19 +466,14 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LocaleRoute: typeof LocaleRouteWithChildren
   AboutRoute: typeof AboutRoute
-  BinaryPlistEditorRoute: typeof BinaryPlistEditorRoute
-  BinaryPlistToXmlRoute: typeof BinaryPlistToXmlRoute
-  BinaryPlistViewerRoute: typeof BinaryPlistViewerRoute
   EntitlementsEditorRoute: typeof EntitlementsEditorRoute
   HowToOpenPlistOnWindowsRoute: typeof HowToOpenPlistOnWindowsRoute
   JsonToPlistRoute: typeof JsonToPlistRoute
   MobileconfigEditorRoute: typeof MobileconfigEditorRoute
   MobileprovisionViewerRoute: typeof MobileprovisionViewerRoute
   OpencoreConfigEditorRoute: typeof OpencoreConfigEditorRoute
-  PlistEditorRoute: typeof PlistEditorRoute
   PlistToJsonRoute: typeof PlistToJsonRoute
   PlistToXmlRoute: typeof PlistToXmlRoute
-  PlistViewerRoute: typeof PlistViewerRoute
   PrivacyRoute: typeof PrivacyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StringsEditorRoute: typeof StringsEditorRoute
@@ -630,27 +505,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/binary-plist-editor': {
-      id: '/binary-plist-editor'
-      path: '/binary-plist-editor'
-      fullPath: '/binary-plist-editor'
-      preLoaderRoute: typeof BinaryPlistEditorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/binary-plist-to-xml': {
-      id: '/binary-plist-to-xml'
-      path: '/binary-plist-to-xml'
-      fullPath: '/binary-plist-to-xml'
-      preLoaderRoute: typeof BinaryPlistToXmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/binary-plist-viewer': {
-      id: '/binary-plist-viewer'
-      path: '/binary-plist-viewer'
-      fullPath: '/binary-plist-viewer'
-      preLoaderRoute: typeof BinaryPlistViewerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/entitlements-editor': {
@@ -695,13 +549,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OpencoreConfigEditorRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/plist-editor': {
-      id: '/plist-editor'
-      path: '/plist-editor'
-      fullPath: '/plist-editor'
-      preLoaderRoute: typeof PlistEditorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/plist-to-json': {
       id: '/plist-to-json'
       path: '/plist-to-json'
@@ -714,13 +561,6 @@ declare module '@tanstack/react-router' {
       path: '/plist-to-xml'
       fullPath: '/plist-to-xml'
       preLoaderRoute: typeof PlistToXmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/plist-viewer': {
-      id: '/plist-viewer'
-      path: '/plist-viewer'
-      fullPath: '/plist-viewer'
-      preLoaderRoute: typeof PlistViewerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -793,27 +633,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleAboutRouteImport
       parentRoute: typeof LocaleRoute
     }
-    '/$locale/binary-plist-editor': {
-      id: '/$locale/binary-plist-editor'
-      path: '/binary-plist-editor'
-      fullPath: '/$locale/binary-plist-editor'
-      preLoaderRoute: typeof LocaleBinaryPlistEditorRouteImport
-      parentRoute: typeof LocaleRoute
-    }
-    '/$locale/binary-plist-to-xml': {
-      id: '/$locale/binary-plist-to-xml'
-      path: '/binary-plist-to-xml'
-      fullPath: '/$locale/binary-plist-to-xml'
-      preLoaderRoute: typeof LocaleBinaryPlistToXmlRouteImport
-      parentRoute: typeof LocaleRoute
-    }
-    '/$locale/binary-plist-viewer': {
-      id: '/$locale/binary-plist-viewer'
-      path: '/binary-plist-viewer'
-      fullPath: '/$locale/binary-plist-viewer'
-      preLoaderRoute: typeof LocaleBinaryPlistViewerRouteImport
-      parentRoute: typeof LocaleRoute
-    }
     '/$locale/entitlements-editor': {
       id: '/$locale/entitlements-editor'
       path: '/entitlements-editor'
@@ -856,13 +675,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleOpencoreConfigEditorRouteImport
       parentRoute: typeof LocaleRoute
     }
-    '/$locale/plist-editor': {
-      id: '/$locale/plist-editor'
-      path: '/plist-editor'
-      fullPath: '/$locale/plist-editor'
-      preLoaderRoute: typeof LocalePlistEditorRouteImport
-      parentRoute: typeof LocaleRoute
-    }
     '/$locale/plist-to-json': {
       id: '/$locale/plist-to-json'
       path: '/plist-to-json'
@@ -875,13 +687,6 @@ declare module '@tanstack/react-router' {
       path: '/plist-to-xml'
       fullPath: '/$locale/plist-to-xml'
       preLoaderRoute: typeof LocalePlistToXmlRouteImport
-      parentRoute: typeof LocaleRoute
-    }
-    '/$locale/plist-viewer': {
-      id: '/$locale/plist-viewer'
-      path: '/plist-viewer'
-      fullPath: '/$locale/plist-viewer'
-      preLoaderRoute: typeof LocalePlistViewerRouteImport
       parentRoute: typeof LocaleRoute
     }
     '/$locale/privacy': {
@@ -938,19 +743,14 @@ declare module '@tanstack/react-router' {
 
 interface LocaleRouteChildren {
   LocaleAboutRoute: typeof LocaleAboutRoute
-  LocaleBinaryPlistEditorRoute: typeof LocaleBinaryPlistEditorRoute
-  LocaleBinaryPlistToXmlRoute: typeof LocaleBinaryPlistToXmlRoute
-  LocaleBinaryPlistViewerRoute: typeof LocaleBinaryPlistViewerRoute
   LocaleEntitlementsEditorRoute: typeof LocaleEntitlementsEditorRoute
   LocaleHowToOpenPlistOnWindowsRoute: typeof LocaleHowToOpenPlistOnWindowsRoute
   LocaleJsonToPlistRoute: typeof LocaleJsonToPlistRoute
   LocaleMobileconfigEditorRoute: typeof LocaleMobileconfigEditorRoute
   LocaleMobileprovisionViewerRoute: typeof LocaleMobileprovisionViewerRoute
   LocaleOpencoreConfigEditorRoute: typeof LocaleOpencoreConfigEditorRoute
-  LocalePlistEditorRoute: typeof LocalePlistEditorRoute
   LocalePlistToJsonRoute: typeof LocalePlistToJsonRoute
   LocalePlistToXmlRoute: typeof LocalePlistToXmlRoute
-  LocalePlistViewerRoute: typeof LocalePlistViewerRoute
   LocalePrivacyRoute: typeof LocalePrivacyRoute
   LocaleStringsEditorRoute: typeof LocaleStringsEditorRoute
   LocaleStringsdictEditorRoute: typeof LocaleStringsdictEditorRoute
@@ -963,19 +763,14 @@ interface LocaleRouteChildren {
 
 const LocaleRouteChildren: LocaleRouteChildren = {
   LocaleAboutRoute: LocaleAboutRoute,
-  LocaleBinaryPlistEditorRoute: LocaleBinaryPlistEditorRoute,
-  LocaleBinaryPlistToXmlRoute: LocaleBinaryPlistToXmlRoute,
-  LocaleBinaryPlistViewerRoute: LocaleBinaryPlistViewerRoute,
   LocaleEntitlementsEditorRoute: LocaleEntitlementsEditorRoute,
   LocaleHowToOpenPlistOnWindowsRoute: LocaleHowToOpenPlistOnWindowsRoute,
   LocaleJsonToPlistRoute: LocaleJsonToPlistRoute,
   LocaleMobileconfigEditorRoute: LocaleMobileconfigEditorRoute,
   LocaleMobileprovisionViewerRoute: LocaleMobileprovisionViewerRoute,
   LocaleOpencoreConfigEditorRoute: LocaleOpencoreConfigEditorRoute,
-  LocalePlistEditorRoute: LocalePlistEditorRoute,
   LocalePlistToJsonRoute: LocalePlistToJsonRoute,
   LocalePlistToXmlRoute: LocalePlistToXmlRoute,
-  LocalePlistViewerRoute: LocalePlistViewerRoute,
   LocalePrivacyRoute: LocalePrivacyRoute,
   LocaleStringsEditorRoute: LocaleStringsEditorRoute,
   LocaleStringsdictEditorRoute: LocaleStringsdictEditorRoute,
@@ -993,19 +788,14 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LocaleRoute: LocaleRouteWithChildren,
   AboutRoute: AboutRoute,
-  BinaryPlistEditorRoute: BinaryPlistEditorRoute,
-  BinaryPlistToXmlRoute: BinaryPlistToXmlRoute,
-  BinaryPlistViewerRoute: BinaryPlistViewerRoute,
   EntitlementsEditorRoute: EntitlementsEditorRoute,
   HowToOpenPlistOnWindowsRoute: HowToOpenPlistOnWindowsRoute,
   JsonToPlistRoute: JsonToPlistRoute,
   MobileconfigEditorRoute: MobileconfigEditorRoute,
   MobileprovisionViewerRoute: MobileprovisionViewerRoute,
   OpencoreConfigEditorRoute: OpencoreConfigEditorRoute,
-  PlistEditorRoute: PlistEditorRoute,
   PlistToJsonRoute: PlistToJsonRoute,
   PlistToXmlRoute: PlistToXmlRoute,
-  PlistViewerRoute: PlistViewerRoute,
   PrivacyRoute: PrivacyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StringsEditorRoute: StringsEditorRoute,

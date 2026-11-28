@@ -39,7 +39,7 @@ export const trustPages: Record<Locale, Record<"/about" | "/privacy", LocalizedP
     "/privacy": {
       title: "Privacy & Data Handling — OpenPlist",
       description:
-        "How OpenPlist handles local files, in-memory editor sessions and optional AI profile review. Understand what stays in the browser and what is sent when you request AI.",
+        "How OpenPlist handles local files, in-memory sessions and optional AI profile review — what stays in your browser and what is sent if you request AI.",
       h1: "Privacy & data handling",
       tagline: "Understand where your file contents are processed before choosing a tool.",
       bullets: [],

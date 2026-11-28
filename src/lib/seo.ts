@@ -1,16 +1,23 @@
 import { HTML_LANG, LOCALES, type Locale, OG_LOCALE } from "./locales";
 import {
   canonicalUrl,
+  GUIDE_PATHS,
   getPageMeta,
   INFORMATION_PATHS,
   type PagePath,
   SITE_NAME,
+  SITE_URL,
   SOCIAL_IMAGE,
 } from "./site";
 
 /** Prevent script termination if future content includes user-controlled text. */
 export function serializeJsonLd(value: unknown): string {
   return JSON.stringify(value).replace(/</g, "\\u003c");
+}
+
+function shortPageName(title: string): string {
+  const beforeDash = title.split(" — ")[0] ?? title;
+  return (beforeDash.split(" | ")[0] ?? beforeDash).trim();
 }
 
 const HOME_FEATURE_LIST: Record<Locale, string[]> = {
@@ -36,9 +43,11 @@ const HOME_FEATURE_LIST: Record<Locale, string[]> = {
 
 export function pageHead(path: PagePath, locale: Locale = "en") {
   const { title, description } = getPageMeta(path, locale);
+  const shortName = shortPageName(title);
   const url = canonicalUrl(path, locale);
   const home = canonicalUrl("/", locale);
-  const isGuide = INFORMATION_PATHS.includes(path);
+  const isInformation = INFORMATION_PATHS.includes(path);
+  const isGuide = GUIDE_PATHS.includes(path);
   const graph: Record<string, unknown>[] = [
     {
       "@type": "WebSite",
@@ -57,15 +66,19 @@ export function pageHead(path: PagePath, locale: Locale = "en") {
       inLanguage: HTML_LANG[locale],
       isPartOf: { "@id": `${home}#website` },
       ...(path === "/" ? {} : { breadcrumb: { "@id": `${url}#breadcrumb` } }),
-      ...(isGuide ? {} : { mainEntity: { "@id": `${url}#application` } }),
+      ...(isInformation
+        ? isGuide
+          ? { mainEntity: { "@id": `${url}#article` } }
+          : {}
+        : { mainEntity: { "@id": `${url}#application` } }),
     },
   ];
 
-  if (!isGuide) {
+  if (!isInformation) {
     graph.push({
       "@type": "SoftwareApplication",
       "@id": `${url}#application`,
-      name: title.split(" — ")[0],
+      name: shortName,
       url,
       description,
       applicationCategory: "DeveloperApplication",
@@ -73,6 +86,19 @@ export function pageHead(path: PagePath, locale: Locale = "en") {
       browserRequirements: "Requires a modern browser with JavaScript enabled",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       ...(path === "/" ? { featureList: HOME_FEATURE_LIST[locale] } : {}),
+    });
+  } else if (isGuide) {
+    graph.push({
+      "@type": "TechArticle",
+      "@id": `${url}#article`,
+      headline: shortName,
+      description,
+      url,
+      inLanguage: HTML_LANG[locale],
+      image: SOCIAL_IMAGE,
+      author: { "@type": "Organization", name: "OpenPlist", url: SITE_URL },
+      publisher: { "@type": "Organization", name: "OpenPlist", url: SITE_URL },
+      mainEntityOfPage: { "@id": `${url}#webpage` },
     });
   }
   if (path !== "/") {
@@ -86,7 +112,7 @@ export function pageHead(path: PagePath, locale: Locale = "en") {
           name: { en: "Home", zh: "首页", ja: "ホーム" }[locale],
           item: home,
         },
-        { "@type": "ListItem", position: 2, name: title.split(" — ")[0], item: url },
+        { "@type": "ListItem", position: 2, name: shortName, item: url },
       ],
     });
   }
